@@ -194,6 +194,7 @@ test("ストレージ無効でも操作でき、同じタブのTeam切替では�
   await page
     .getByRole("checkbox", { name: "種類 Feature", exact: true })
     .uncheck();
+  await expect(page.locator('[data-item-id="1"]')).toHaveCount(0);
   await page.getByLabel("Team", { exact: true }).selectOption("beta");
   await expect(
     page.getByRole("checkbox", { name: "種類 Feature", exact: true }),

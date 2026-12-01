@@ -79,6 +79,7 @@ export const ja = {
     "完了率: Original Estimateが未設定または0のため計算しません。",
   progressDetails:
     "完了率 {value}（当初見積 {original}、残作業 {remaining}）。",
+  sprintCompletion: "{sprint}の子Taskを集計。",
   partialProgress: "見積・残作業が揃う項目だけで算出。未設定 {count}件。",
   tooltipState: "状態: {state} / 担当: {name}",
   tooltipIteration: "自身のIteration: {path}",
@@ -199,6 +200,7 @@ export const en: Record<MessageKey, string> = {
     "Completion is unavailable because Original Estimate is missing or zero.",
   progressDetails:
     "Completion {value} (Original Estimate {original}, Remaining Work {remaining}).",
+  sprintCompletion: "Child Tasks in {sprint}. ",
   partialProgress:
     "Calculated only from items with both estimates and remaining work. Missing fields: {count}.",
   tooltipState: "State: {state} / Assignee: {name}",

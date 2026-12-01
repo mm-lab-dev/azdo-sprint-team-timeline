@@ -270,8 +270,20 @@ test("完了率を表示し、100%超・負値を維持。見積0や未設定を
   await expect(
     page.locator('[data-item-id="205"] .progress-value'),
   ).toHaveCount(0);
+  await expect(page.locator('[data-item-id="101"] .progress-value')).toHaveText(
+    ["50%", "120%"],
+  );
   await expect(
-    page.locator('[data-item-id="101"] .progress-value'),
+    page.locator('[data-item-id="101"] .bar').nth(0),
+  ).toHaveAttribute("title", /Sprint 1の子Task.*完了率 50%/);
+  await expect(
+    page.locator('[data-item-id="101"] .bar').nth(1),
+  ).toHaveAttribute("title", /Sprint 2の子Task.*完了率 120%/);
+  await expect(page.locator('[data-item-id="102"] .progress-value')).toHaveText(
+    "-50%",
+  );
+  await expect(
+    page.locator('[data-item-id="105"] .progress-value'),
   ).toHaveCount(0);
   await expect(page.locator('[data-item-id="2"] .progress-value')).toHaveCount(
     0,
@@ -325,7 +337,7 @@ test("BugをUSと同じ階層に表示し、Task由来の期間・統合・階�
   ).toBeVisible();
 });
 
-test("未割当のバーにアイコンを出さず、進捗はTaskだけに表示する", async ({
+test("未割当のバーにアイコンを出さず、Taskと子のあるUSだけに進捗を表示する", async ({
   page,
 }) => {
   await page.goto("/?scenario=bugs");
@@ -344,7 +356,10 @@ test("未割当のバーにアイコンを出さず、進捗はTaskだけに表�
   await expect(page.locator('[data-item-id="602"] .progress-value')).toHaveText(
     "80%",
   );
-  for (const id of [900, 1, 101, 501, 502, 503, 505]) {
+  await expect(page.locator('[data-item-id="101"] .progress-value')).toHaveText(
+    ["50%", "50%"],
+  );
+  for (const id of [900, 1, 501, 502, 503, 505]) {
     await expect(
       page.locator('[data-item-id="' + id + '"] .progress-value'),
     ).toHaveCount(0);
@@ -357,4 +372,41 @@ test("未割当のバーにアイコンを出さず、進捗はTaskだけに表�
   await expect(
     page.locator(".bar").getByRole("img", { name: "未割当", exact: true }),
   ).toHaveCount(0);
+});
+
+test("統合USもSprintごとに集約し、Task非表示・折りたたみ・フィルターで再計算しない", async ({
+  page,
+}) => {
+  await page.goto("/?scenario=grouped");
+  await range(page);
+  const story = page.locator('[data-item-id="101"][data-member-ids~="107"]');
+  await expect(story.locator(".progress-value")).toHaveText([
+    "50%",
+    "50%",
+    "50%",
+  ]);
+  await story
+    .getByRole("button", { name: "折りたたむ #101", exact: true })
+    .click();
+  await expect(story.locator(".progress-value")).toHaveText([
+    "50%",
+    "50%",
+    "50%",
+  ]);
+  await page
+    .getByRole("checkbox", { name: "種類 Task", exact: true })
+    .uncheck();
+  await expect(story.locator(".progress-value")).toHaveText([
+    "50%",
+    "50%",
+    "50%",
+  ]);
+  await selectFilter(page, "状態", ["Closed"]);
+  await expect(page.locator('[data-item-id="101"] .progress-value')).toHaveText(
+    ["50%", "50%"],
+  );
+  await page.getByLabel("Language / 言語", { exact: true }).selectOption("en");
+  await expect(
+    page.locator('[data-item-id="101"] .bar').nth(1),
+  ).toHaveAttribute("title", /Child Tasks in Sprint 2.*Completion 50%/);
 });

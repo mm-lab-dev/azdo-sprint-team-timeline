@@ -3,10 +3,122 @@ import {
   completionPercent,
   emptyEffort,
   sumEffort,
+  barEffort,
 } from "./effort";
 import { buildPlan, visibleRows } from "./plan";
 import { items, sprints } from "../../../fixtures/mock";
 const task = items.find((i) => i.id === 201)!;
+
+test("USは子孫Taskの工数をSprintごとに合算し、US自身や他Sprintを混ぜない", () => {
+  const story = {
+    ...items[1],
+    iterationPath: sprints[2].path,
+    originalEstimate: 1000,
+    remainingWork: 999,
+  };
+  const data = [
+    items[0],
+    story,
+    { ...task, originalEstimate: 10, remainingWork: 5 },
+    { ...task, id: 207, originalEstimate: 30, remainingWork: 0 },
+    {
+      ...task,
+      id: 208,
+      iterationPath: sprints[3].path,
+      originalEstimate: 20,
+      remainingWork: 15,
+    },
+    { ...task, id: 209, originalEstimate: undefined },
+    {
+      ...task,
+      id: 210,
+      parentId: 201,
+      iterationPath: sprints[3].path,
+      originalEstimate: 10,
+      remainingWork: 15,
+    },
+    { ...story, id: 107 },
+    {
+      ...task,
+      id: 211,
+      parentId: 107,
+      originalEstimate: 10,
+      remainingWork: 10,
+    },
+  ];
+  const plan = buildPlan(
+    { items: data, seedIds: [201, 207, 208, 209, 210, 211], warnings: [] },
+    sprints,
+    [1, 3],
+  );
+  const node = plan.roots[0].children.find((n) => n.item.id === 101)!;
+  expect(barEffort([node], 1)).toEqual({
+    original: 40,
+    remaining: 5,
+    estimatedCount: 2,
+    missingCount: 1,
+  });
+  expect(completionPercent(barEffort([node], 1))).toBe(87.5);
+  expect(completionPercent(barEffort([node], 2))).toBeNull();
+  expect(barEffort([node], 3)).toEqual({
+    original: 30,
+    remaining: 30,
+    estimatedCount: 2,
+    missingCount: 0,
+  });
+  expect(completionPercent(barEffort([node], 3))).toBe(0);
+  const rows = visibleRows(
+    plan,
+    { search: "", types: ["User Story"], states: null, assignees: null },
+    new Set(),
+  );
+  expect(rows).toHaveLength(1);
+  expect(completionPercent(barEffort(rows[0].members, 1))).toBe(70);
+  const before = [...node.taskEffortBySprint].map(([index, effort]) => [
+    index,
+    { ...effort },
+  ]);
+  visibleRows(
+    plan,
+    { search: "", types: ["User Story"], states: ["Closed"], assignees: null },
+    new Set(),
+  );
+  expect([...node.taskEffortBySprint]).toEqual(before);
+  for (const type of ["Epic", "Feature", "Bug"])
+    expect(
+      completionPercent(
+        barEffort([{ ...node, item: { ...node.item, type } }], 1),
+      ),
+    ).toBeNull();
+});
+
+test("子なし・全工数欠損・合計見積0のUSに割合を捏造しない", () => {
+  const story = { ...items[1], originalEstimate: 10, remainingWork: 5 };
+  const plan = buildPlan(
+    {
+      items: [
+        items[0],
+        story,
+        { ...story, id: 107 },
+        { ...story, id: 108 },
+        { ...task, id: 207, parentId: 107, originalEstimate: undefined },
+        {
+          ...task,
+          id: 208,
+          parentId: 108,
+          originalEstimate: 0,
+          remainingWork: 0,
+        },
+      ],
+      seedIds: [101, 207, 208],
+      warnings: [],
+    },
+    sprints,
+    [1, 3],
+  );
+  for (const node of plan.roots[0].children)
+    expect(completionPercent(barEffort([node], 1))).toBeNull();
+});
 test("完了率はOriginalからRemainingを引く。負数・100%超も丸め込まない", () => {
   for (const [remainingWork, expected] of [
     [5, 50],

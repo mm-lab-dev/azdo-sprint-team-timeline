@@ -320,7 +320,7 @@
           <div role="cell" class="sprint-cell" [class.current]="current(s)">
             @let members = cellMembers(row, range()[0] + i); @if
             (members.length) { @let people = cellAssignees(members); @let p =
-            progress(members);
+            progress(members, range()[0] + i);
             <button
               [class]="'bar ' + kind(row.node)"
               [attr.data-progress]="p.percent"
@@ -328,7 +328,7 @@
               [class.bar-start]="!occupied(row, range()[0] + i - 1)"
               [class.bar-end]="!occupied(row, range()[0] + i + 1)"
               [attr.aria-label]="ids(members) + ' ' + s.name + ' ' + t(gap(row, range()[0] + i) ? 'noTask' : 'hasPlan') + (p.percent !== null ? ' ' + t('completionLabel', {value: p.label}) : '')"
-              [title]="rowTooltip(row) + '\n' + progressTitle(members)"
+              [title]="rowTooltip(row) + '\n' + progressTitle(members, range()[0] + i)"
               (click)="openMembers(members)"
             >
               @if (p.percent !== null) {<span
@@ -352,7 +352,7 @@
               @if (p.percent !== null) {<span
                 class="progress-value"
                 [class.outside]="p.outside"
-                [title]="progressTitle(members)"
+                [title]="progressTitle(members, range()[0] + i)"
                 >{{ p.label }}@if (p.partial) {*}</span
               >} @if (i === selectedSprints().length - 1 &&
               continuesAfter(members)) {<span class="continuation">→</span>}

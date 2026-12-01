@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- Show Story completion per Sprint from descendant Tasks; hide it when progress cannot be calculated.
+
 ## 0.3.1
 
 - Add Japanese/English switching, automatic language detection, and a remembered language preference.

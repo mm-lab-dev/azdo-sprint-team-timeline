@@ -37,7 +37,7 @@ import {
   workItemTypes,
 } from "../../domain/model";
 import { assigneeOf, unassignedId } from "../../domain/assignee";
-import { completionPercent, sumEffort } from "../../domain/effort";
+import { barEffort, completionPercent } from "../../domain/effort";
 import { AssigneeAvatar } from "../../shared/assignee-avatar";
 import {
   buildPlan,
@@ -130,10 +130,13 @@ export class App {
     visibleRows(this.plan(), this.filters(), this.expanded()),
   );
   readonly hasPartialEffort = computed(() =>
-    this.rows().some((row) => {
-      const p = this.progress(row.members);
-      return p.partial && p.percent !== null;
-    }),
+    this.rows().some((row) =>
+      this.selectedSprints().some((_, i) => {
+        const absolute = this.range()[0] + i;
+        const p = this.progress(this.cellMembers(row, absolute), absolute);
+        return p.partial && p.percent !== null;
+      }),
+    ),
   );
   readonly selectedSprints = computed(() =>
     this.sprints().slice(this.range()[0], this.range()[1] + 1),
@@ -440,11 +443,9 @@ export class App {
   closedState(state: string) {
     return ["close", "closed"].includes(state.toLowerCase());
   }
-  progress(members: PlanNode[]) {
-    const effort = sumEffort(members.map((n) => n.effort));
-    const percent = members.every((n) => n.item.type === "Task")
-      ? completionPercent(effort)
-      : null;
+  progress(members: PlanNode[], sprint?: number) {
+    const effort = barEffort(members, sprint);
+    const percent = completionPercent(effort);
     return {
       ...effort,
       percent,
@@ -454,16 +455,21 @@ export class App {
       outside: percent !== null && (percent < 0 || percent > 100),
     };
   }
-  progressTitle(members: PlanNode[]) {
-    if (!members.every((n) => n.item.type === "Task")) return "";
-    const p = this.progress(members);
+  progressTitle(members: PlanNode[], sprint?: number) {
+    const p = this.progress(members, sprint);
+    if (p.percent === null && !members.every((n) => n.item.type === "Task"))
+      return "";
     return p.percent === null
       ? this.t("progressUnavailable")
-      : this.t("progressDetails", {
-          value: p.label,
-          original: p.original,
-          remaining: p.remaining,
-        }) +
+      : (members.every((n) => n.item.type === "User Story") &&
+        sprint !== undefined
+          ? this.t("sprintCompletion", { sprint: this.sprints()[sprint].name })
+          : "") +
+          this.t("progressDetails", {
+            value: p.label,
+            original: p.original,
+            remaining: p.remaining,
+          }) +
           (p.partial
             ? this.t("partialProgress", { count: p.missingCount })
             : "");

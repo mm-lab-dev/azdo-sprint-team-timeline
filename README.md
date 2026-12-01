@@ -17,7 +17,7 @@ Open an Agile project and choose **Boards → Sprint Timeline**. Select a **Team
 - Choose any combination of **Epic / Feature / US / Bug / Task**. Hidden levels are skipped in the tree; their work still contributes to parent periods.
 - Search by ID or title, and select multiple states or assignees with the checkbox filters.
 - Items of the same type, with the same actual parent and exactly the same title, share a row. Select the row or bar to choose an original Work Item and open its Azure DevOps form.
-- Bars show avatars for assigned people; unassigned items have no bar icon. Only Task bars show a small completion percentage: **(Original Estimate − Remaining Work) / Original Estimate × 100**. Epic, Feature, Story, and Bug bars do not show progress. Values below 0% or above 100% are shown as calculated. Missing or zero estimates produce no percentage; an asterisk marks a partial estimate.
+- Bars show avatars for assigned people. Task completion is **(Original Estimate − Remaining Work) / Original Estimate × 100**. Story bars aggregate descendant Task progress **per Sprint**. Without usable estimates, no percentage is shown. Epic, Feature, and Bug progress stays hidden. Values below 0% or above 100% are preserved; an asterisk marks a partial estimate.
 
 The timeline follows Azure DevOps light and dark themes. Use the language menu at the top right to choose **日本語**, **English**, or **Automatic**. Automatic follows your Azure DevOps display culture, falling back to the browser language; unsupported languages use English. Switching languages preserves your current plan and filters. Your language preference is saved in this browser when storage is available.
 

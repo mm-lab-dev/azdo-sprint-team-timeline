@@ -61,6 +61,7 @@ export interface PlanNode {
   visibleInterval: Interval | null;
   orphan: boolean;
   effort: Effort;
+  taskEffortBySprint: ReadonlyMap<number, Effort>;
 }
 export interface Plan {
   roots: PlanNode[];

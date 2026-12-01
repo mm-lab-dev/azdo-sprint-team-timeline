@@ -14,7 +14,7 @@ import {
   Sprint,
 } from "./model";
 import { assigneeOf } from "./assignee";
-import { aggregateEffort, emptyEffort } from "./effort";
+import { aggregateEffort, aggregateTaskSprints, emptyEffort } from "./effort";
 
 export const day = (value: string): string => value.slice(0, 10);
 export function todayDay(): string {
@@ -114,6 +114,7 @@ export function buildPlan(
         visibleInterval: null,
         orphan: false,
         effort: emptyEffort(),
+        taskEffortBySprint: new Map(),
       },
     ]),
   );
@@ -188,6 +189,11 @@ export function buildPlan(
       n.children.map((c) => c.effort),
     );
     const ownIndex = sprintIndex.get(pathKey(n.item.iterationPath));
+    n.taskEffortBySprint = aggregateTaskSprints(
+      n.item,
+      ownIndex,
+      n.children.map((c) => c.taskEffortBySprint),
+    );
     const own =
       !["Feature", "Epic"].includes(n.item.type) && ownIndex !== undefined
         ? [ownIndex]

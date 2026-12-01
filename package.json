@@ -1,6 +1,6 @@
 {
   "name": "azdo-sprint-timeline",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "displayName": "Sprint Timeline",
   "description": "A read-only Azure Boards Sprint timeline aggregated from child Tasks.",

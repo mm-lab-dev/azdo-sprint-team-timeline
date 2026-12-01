@@ -207,3 +207,9 @@ interface PlanNode { item: Item; children: PlanNode[]; activeSprints: number[]; 
 - 表示するWork Item Type・状態・担当者を、ブラウザーの組織・プロジェクト・利用者・Team単位で保存し、初回データ取得前に復元する。Epicの選択も祖先取得へ反映する。
 - 全選択と全解除を区別し、現在のSprint範囲で取得できない選択肢も保持する。検索文字列・Sprint範囲・展開状態は保存対象外とする。
 - 保存する担当者情報は選択したIDと表示名だけとし、ストレージが使えない場合も操作と同一タブ内でのTeam別設定を維持する。
+
+## 17. USのSprint別進捗
+
+- USにも、各Sprintの取得済み子孫Taskから集約した完了率を表示する。式は `(合計Original Estimate − 合計Remaining Work) / 合計Original Estimate × 100`。US自身の見積と他SprintのTaskは含めない。
+- 子Taskがない、計算可能な工数がない、または合計見積が0なら、そのSprintのUS進捗は非表示とする。有効な0%は表示する。一部欠損は従来の参考値表示（*）とし、負値・100%超も維持する。
+- 同タイトルで統合したUSも各元USの子孫TaskをSprintごとに加算する。Task非表示・折りたたみ・フィルターでも元の集約値を維持する。Epic・Feature・Bugの進捗は表示しない。
