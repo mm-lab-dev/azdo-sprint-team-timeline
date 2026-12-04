@@ -12,6 +12,10 @@ Install [Sprint Timeline from Visual Studio Marketplace](https://marketplace.vis
 
 Open an Agile project and choose **Boards → Sprint Timeline**. Select a **Team**, a start Sprint, and an end Sprint.
 
+## Dashboard widget
+
+In **Overview → Dashboards**, choose **Edit → Add a widget → Sprint Timeline**. Configure the Team, filters, hierarchy, and **1–12 Sprints** starting with the current Sprint. Sizes start at **3×3**. The chart scales to fit the tile width, with vertical scrolling for additional rows. The tile displays a compact chart; its settings are saved with that dashboard widget and do not change your Hub filters.
+
 ## Explore your plan
 
 - Choose any combination of **Epic / Feature / US / Bug / Task**. Hidden levels are skipped in the tree; their work still contributes to parent periods.
@@ -35,7 +39,7 @@ The plan covers the selected team's Areas and Sprint range. Tasks outside that r
 
 Supports **Azure DevOps Services**, one project and team at a time, and the standard **Agile** Epic → Feature → User Story / Bug → Task hierarchy. Scrum, Basic, and custom work item types are not supported.
 
-The extension requests read-only Work Item and project access. It does not modify Work Items, require a PAT, cache Work Item contents or tokens, send work data to an external backend, or collect telemetry. Language and filter preferences are stored only in your browser, including the IDs and display names of selected assignees.
+The extension requests read-only Work Item and project access. It does not modify Work Items, require a PAT, cache Work Item contents or tokens, send work data to an external backend, or collect telemetry. Hub language and filter preferences are stored in your browser. Dashboard display settings are saved with each widget in Azure DevOps. Filter settings include the IDs and display names of selected assignees.
 
 For help, [report an issue](https://github.com/mm-lab-dev/azdo-sprint-timeline/issues). See the [changelog](https://github.com/mm-lab-dev/azdo-sprint-timeline/blob/main/CHANGELOG.md) for updates.
 

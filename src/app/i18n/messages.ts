@@ -1,4 +1,14 @@
 export const ja = {
+  widgetSettings: "ウィジェット設定",
+  widgetSettingsDescription:
+    "Team・表示Sprint数・フィルターを設定し、ダッシュボードの保存ボタンで確定します。",
+  widgetSprintCount: "表示するSprint数",
+  widgetExpandAll: "階層をすべて展開して表示",
+  widgetSprintError: "Sprint数は1〜12の整数で指定してください。",
+  widgetTeamUnavailable:
+    "設定されたTeamを参照できません。設定パネルでTeamを選び直してください。",
+  widgetConfigure:
+    "ダッシュボードの設定メニューからTeamと表示Sprint数を設定してください。",
   subtitle: "Taskの所属Sprintから、実行計画をつなぐ。",
   planSettings: "計画設定",
   team: "Team",
@@ -119,6 +129,16 @@ export interface Message {
 export type Diagnostic = Message | string;
 
 export const en: Record<MessageKey, string> = {
+  widgetSettings: "Widget settings",
+  widgetSettingsDescription:
+    "Choose a team, Sprint count, and filters, then use the dashboard Save button.",
+  widgetSprintCount: "Number of Sprints",
+  widgetExpandAll: "Show the full expanded hierarchy",
+  widgetSprintError: "Choose a whole number of Sprints from 1 to 12.",
+  widgetTeamUnavailable:
+    "The configured team is unavailable. Choose a team in the configuration panel.",
+  widgetConfigure:
+    "Use the dashboard configuration menu to choose a team and the number of Sprints.",
   subtitle: "Connect your execution plan through Task Sprints.",
   planSettings: "Plan settings",
   team: "Team",

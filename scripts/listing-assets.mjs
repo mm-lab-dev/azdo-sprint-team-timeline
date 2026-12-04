@@ -62,6 +62,24 @@ try {
     fullPage: true,
     animations: "disabled",
   });
+  const widget = await browser.newPage({
+    viewport: { width: 640, height: 480 },
+    deviceScaleFactor: 1,
+    colorScheme: "light",
+    locale: "ja-JP",
+    reducedMotion: "reduce",
+  });
+  await widget.goto(
+    new URL(
+      "?view=widget&scenario=bugs",
+      process.env.LISTING_BASE_URL || "http://127.0.0.1:4200",
+    ).href,
+  );
+  await widget.getByRole("table").waitFor();
+  await widget.screenshot({
+    path: "resources/dashboard-preview.png",
+    animations: "disabled",
+  });
 } finally {
   await browser.close();
 }

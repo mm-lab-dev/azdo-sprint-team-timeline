@@ -1198,3 +1198,165 @@ dialog small {
     scroll-behavior: auto !important;
   }
 }
+
+body.dashboard-widget {
+  background: var(--surface);
+}
+main.widget-view {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: 8px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+.widget-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.widget-view .timeline-panel {
+  --item-column: 220px;
+  --sprint-column: 100px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.widget-view .timeline-scroll {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.widget-view .timeline-row {
+  min-height: 42px;
+}
+.widget-view .timeline-header {
+  min-height: 58px;
+}
+.widget-view .sprint-heading {
+  position: relative;
+  padding: 10px 4px;
+}
+.widget-view .sprint-heading small {
+  font-size: 9px;
+  white-space: nowrap;
+}
+.widget-view .sprint-heading small span {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  margin: 0;
+  padding: 0 3px;
+  font-size: 8px;
+  line-height: 10px;
+}
+.widget-view .item-cell {
+  gap: 5px;
+}
+.widget-view .item-link {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.widget-view .item-link span {
+  max-width: 100%;
+}
+.widget-view .item-states {
+  max-width: 50px;
+}
+.widget-view .warning,
+.widget-view .scope-note {
+  margin: 0 0 6px;
+}
+.widget-view .warning {
+  padding: 6px 8px;
+  font-size: 10px;
+}
+.widget-view .warning summary {
+  font-size: 10px;
+}
+.widget-view .state-panel {
+  border: 0;
+  padding: 20px 12px;
+}
+main.widget-configuration {
+  max-width: 640px;
+  margin: 0;
+  padding: 16px;
+}
+.widget-configuration .app-mark,
+.widget-configuration .badge,
+.widget-configuration .eyebrow {
+  display: none;
+}
+.widget-configuration .page-heading {
+  align-items: start;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.widget-configuration h1 {
+  font-size: 21px;
+}
+.widget-configuration .subtitle {
+  font-size: 12px;
+}
+.widget-configuration .toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.widget-configuration .toolbar label,
+.widget-configuration select {
+  min-width: 0;
+  width: 100%;
+}
+.widget-configuration .toolbar .primary {
+  margin: 0;
+}
+.widget-configuration .filterbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.widget-configuration .filterbar .search {
+  max-width: none;
+  margin: 0;
+}
+.widget-configuration .multi-filter {
+  min-width: 0;
+}
+.widget-configuration .multi-filter fieldset {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-shadow: none;
+  margin-top: 6px;
+}
+.widget-configuration .widget-expand-option {
+  flex-direction: row;
+  align-items: center;
+  min-height: 32px;
+}
+.widget-validation {
+  color: var(--ink);
+  background: var(--current);
+  border-radius: 6px;
+  font-size: 12px;
+  padding: 10px;
+}

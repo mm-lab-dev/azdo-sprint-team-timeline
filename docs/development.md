@@ -84,3 +84,9 @@ npm run package:vsix
 `src/app/preferences/filter-preferences.ts`で表示種類・状態・担当者を保存します。SDKのhost/project/userのIDとTeam IDでキーを分離し、初回の取得前に復元します。Epicも初回から取得対象へ反映します。検索・Sprint範囲・展開状態は保存しません。保存はバージョン付きJSONで、全選択はnull、全解除は空配列です。担当者は選択したIDと表示名だけを記録し、画像URLやWork Item本文は保存しません。
 
 範囲内にいない選択肢も設定とチェック欄に保持し、全選択・全解除から変更できます。JSON破損・未対応スキーマは初期値へ戻し、不正なフィールドは検証します。ストレージが利用できない場合は同じタブ内のメモリーでTeamごとの選択を維持します。
+
+## ダッシュボードウィジェット
+
+同じエントリーポイントの`?view=widget`が本体、`?view=widget-config`が設定パネルです。Hubは従来どおりクエリ指定なしで開きます。`src/app/dashboard/settings.ts`でバージョン付き設定を検証し、現在のSprintから先へ指定件数（1〜12）を選択します。`bridge.ts`はSDKにload/preload/reload・設定load/onSaveを登録し、ConfigurationChange通知を通してプレビューを更新します。
+
+ウィジェットの設定はダッシュボードのcustomSettingsへ保存し、HubのlocalStorage設定を読み書きしません。本体は既存のチャート・取得・階層・USのSprint別進捗を共用します。スタンドアロンでも同じviewクエリでモックを確認できます。実SDKのiframeとホストRPCを使うE2Eで保存・再読み込み・未設定・エラー・フォーム遷移を検証します。

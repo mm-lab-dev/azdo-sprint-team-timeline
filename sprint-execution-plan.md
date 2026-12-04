@@ -213,3 +213,10 @@ interface PlanNode { item: Item; children: PlanNode[]; activeSprints: number[]; 
 - USにも、各Sprintの取得済み子孫Taskから集約した完了率を表示する。式は `(合計Original Estimate − 合計Remaining Work) / 合計Original Estimate × 100`。US自身の見積と他SprintのTaskは含めない。
 - 子Taskがない、計算可能な工数がない、または合計見積が0なら、そのSprintのUS進捗は非表示とする。有効な0%は表示する。一部欠損は従来の参考値表示（*）とし、負値・100%超も維持する。
 - 同タイトルで統合したUSも各元USの子孫TaskをSprintごとに加算する。Task非表示・折りたたみ・フィルターでも元の集約値を維持する。Epic・Feature・Bugの進捗は表示しない。
+
+## 18. ダッシュボードウィジェット
+
+- Sprint TimelineをAzure DevOpsのDashboard widgetとして追加する。本体はコンパクトなチャートを表示し、Team・表示種類・状態・担当者・検索・階層の展開・表示Sprint数は設定パネルへまとめる。
+- 現在のSprintを1件目として先へN件（1〜12）を表示し、登録Sprint数が不足する場合は存在する分まで表示する。横軸は等幅Sprintのままとする。
+- ウィジェットごとの設定をDashboardのcustomSettingsに保存する。Hubの個人設定と混在させず、設定変更通知でプレビューを更新する。
+- 未設定・破損設定、設定Teamの参照不能、権限/通信エラーを空の成功結果として隠さない。既存の期間集約・USのSprint別進捗・Work Item遷移を共用する。

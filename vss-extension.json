@@ -2,15 +2,21 @@
   "manifestVersion": 1,
   "id": "azdo-sprint-timeline",
   "publisher": "mm-lab",
-  "version": "0.3.2",
+  "version": "0.4.2",
   "name": "Sprint Timeline",
   "description": "Read-only Sprint timeline for Epics, Features, User Stories, Bugs and Tasks, with periods aggregated from child Tasks.",
   "public": true,
-  "icons": { "default": "resources/icon.png" },
+  "icons": {
+    "default": "resources/icon.png"
+  },
   "tags": ["sprint", "timeline", "planning", "agile", "work items"],
   "content": {
-    "details": { "path": "README.md" },
-    "license": { "path": "LICENSE" }
+    "details": {
+      "path": "README.md"
+    },
+    "license": {
+      "path": "LICENSE"
+    }
   },
   "repository": {
     "type": "git",
@@ -25,33 +31,93 @@
     }
   },
   "screenshots": [
-    { "path": "resources/readme/overview.png" },
-    { "path": "resources/readme/dark.png" }
+    {
+      "path": "resources/readme/overview.png"
+    },
+    {
+      "path": "resources/readme/dark.png"
+    }
   ],
-  "branding": { "color": "#19283f", "theme": "dark" },
+  "branding": {
+    "color": "#19283f",
+    "theme": "dark"
+  },
   "categories": ["Azure Boards"],
-  "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
+  "targets": [
+    {
+      "id": "Microsoft.VisualStudio.Services"
+    }
+  ],
   "scopes": ["vso.work", "vso.project"],
   "files": [
-    { "path": "resources/icon.png", "addressable": true },
-    { "path": "resources/readme", "addressable": true },
-    { "path": "README.md", "addressable": true },
-    { "path": "LICENSE", "addressable": true },
-    { "path": "SUPPORT.md", "addressable": true },
-    { "path": "CHANGELOG.md", "addressable": true },
-    { "path": "TESTING.md", "addressable": true },
-    { "path": "PUBLISHING.md", "addressable": true },
-    { "path": "THIRD_PARTY_NOTICES.txt", "addressable": true },
-    { "path": "docs/development.md", "addressable": true },
-    { "path": "docs/acceptance.md", "addressable": true },
-    { "path": "docs/decisions.md", "addressable": true },
-    { "path": "docs/implementation-plan.md", "addressable": true },
-    { "path": "docs/manual-smoke.md", "addressable": true },
+    {
+      "path": "resources/icon.png",
+      "addressable": true
+    },
+    {
+      "path": "resources/readme",
+      "addressable": true
+    },
+    {
+      "path": "README.md",
+      "addressable": true
+    },
+    {
+      "path": "LICENSE",
+      "addressable": true
+    },
+    {
+      "path": "SUPPORT.md",
+      "addressable": true
+    },
+    {
+      "path": "CHANGELOG.md",
+      "addressable": true
+    },
+    {
+      "path": "TESTING.md",
+      "addressable": true
+    },
+    {
+      "path": "PUBLISHING.md",
+      "addressable": true
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "addressable": true
+    },
+    {
+      "path": "docs/development.md",
+      "addressable": true
+    },
+    {
+      "path": "docs/acceptance.md",
+      "addressable": true
+    },
+    {
+      "path": "docs/decisions.md",
+      "addressable": true
+    },
+    {
+      "path": "docs/implementation-plan.md",
+      "addressable": true
+    },
+    {
+      "path": "docs/manual-smoke.md",
+      "addressable": true
+    },
     {
       "path": "dist/azdo-sprint-timeline/3rdpartylicenses.txt",
       "addressable": false
     },
-    { "path": "dist/azdo-sprint-timeline/browser", "addressable": true }
+    {
+      "path": "dist/azdo-sprint-timeline/browser",
+      "addressable": true
+    },
+    {
+      "path": "resources/dashboard-preview.png",
+      "addressable": true
+    }
   ],
   "contributions": [
     {
@@ -61,6 +127,55 @@
       "properties": {
         "name": "Sprint Timeline",
         "uri": "dist/azdo-sprint-timeline/browser/index.html"
+      }
+    },
+    {
+      "id": "azdo-sprint-timeline-widget",
+      "type": "ms.vss-dashboards-web.widget",
+      "targets": [
+        "ms.vss-dashboards-web.widget-catalog",
+        "mm-lab.azdo-sprint-timeline.azdo-sprint-timeline-widget-configuration"
+      ],
+      "properties": {
+        "name": "Sprint Timeline",
+        "description": "A compact Sprint timeline with team and filter settings.",
+        "catalogIconUrl": "resources/icon.png",
+        "previewImageUrl": "resources/dashboard-preview.png",
+        "uri": "dist/azdo-sprint-timeline/browser/index.html?view=widget",
+        "isNameConfigurable": true,
+        "supportedSizes": [
+          {
+            "rowSpan": 3,
+            "columnSpan": 3
+          },
+          {
+            "rowSpan": 3,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 4
+          },
+          {
+            "rowSpan": 4,
+            "columnSpan": 6
+          },
+          {
+            "rowSpan": 6,
+            "columnSpan": 6
+          }
+        ],
+        "supportedScopes": ["project_team"]
+      }
+    },
+    {
+      "id": "azdo-sprint-timeline-widget-configuration",
+      "type": "ms.vss-dashboards-web.widget-configuration",
+      "targets": ["ms.vss-dashboards-web.widget-configuration"],
+      "properties": {
+        "name": "Sprint Timeline settings",
+        "description": "Configure team, Sprint count and filters.",
+        "uri": "dist/azdo-sprint-timeline/browser/index.html?view=widget-config"
       }
     }
   ]

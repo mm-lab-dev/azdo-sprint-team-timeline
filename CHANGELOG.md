@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.2
+
+- Support 3×3 dashboard widgets and scale the chart to fit the available width while keeping vertical scrolling.
+
+## 0.4.1
+
+- Resize the dashboard settings area to fit its contents, including changes to filters and panel width.
+
+## 0.4.0
+
+- Add a compact dashboard widget with a settings panel for Team, filters, hierarchy, and 1–12 Sprints from the current Sprint.
+
 ## 0.3.2
 
 - Show Story completion per Sprint from descendant Tasks; hide it when progress cannot be calculated.

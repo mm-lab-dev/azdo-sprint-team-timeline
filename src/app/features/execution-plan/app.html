@@ -1,11 +1,17 @@
-<main>
+<main
+  [class.widget-view]="isWidget"
+  [class.widget-configuration]="isConfiguration"
+>
+  @if (!isWidget) {
   <header class="page-heading">
     <div class="heading-identity">
       <span class="app-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <div>
         <p class="eyebrow">Azure Boards <span>/</span> Planning</p>
-        <h1>Sprint Timeline</h1>
-        <p class="subtitle">{{ t('subtitle') }}</p>
+        <h1>{{ isConfiguration ? t('widgetSettings') : 'Sprint Timeline' }}</h1>
+        <p class="subtitle">
+          {{ t(isConfiguration ? 'widgetSettingsDescription' : 'subtitle') }}
+        </p>
       </div>
     </div>
     <div class="header-actions">
@@ -40,6 +46,26 @@
           }
         </select></label
       >
+      @if (isConfiguration) {
+      <label
+        >{{ t('widgetSprintCount') }}<input
+          type="number"
+          min="1"
+          max="12"
+          step="1"
+          [disabled]="loading()"
+          [attr.aria-label]="t('widgetSprintCount')"
+          [ngModel]="sprintCount()"
+          (ngModelChange)="changeSprintCount($event)"
+      /></label>
+      <label class="widget-expand-option"
+        ><input
+          type="checkbox"
+          [checked]="dashboardExpandAll()"
+          (change)="changeDashboardExpansion($any($event.target).checked)"
+        />{{ t('widgetExpandAll') }}</label
+      >
+      } @else {
       <label
         >{{ t('startSprint') }}<select
           [attr.aria-label]="t('startSprint')"
@@ -63,6 +89,7 @@
           }
         </select></label
       >
+      }
       <button class="primary" (click)="refresh()" [disabled]="loading()">
         <span aria-hidden="true">↻</span> {{ t('refresh') }}
       </button>
@@ -85,6 +112,7 @@
           >}
         </div>
       </fieldset>
+      @if (!isConfiguration) {
       <div class="tree-actions">
         <button (click)="expandAll()" [disabled]="loading()">
           {{ t('expandAll') }}</button
@@ -92,6 +120,7 @@
           {{ t('collapseAll') }}
         </button>
       </div>
+      }
       <label class="search"
         >{{ t('search') }}<input
           pInputText
@@ -100,7 +129,7 @@
           [ngModel]="filters().search"
           (ngModelChange)="updateFilter('search', $event)"
       /></label>
-      <details class="multi-filter">
+      <details class="multi-filter" [open]="isConfiguration">
         <summary>
           {{ t('state') }} <span>{{ filterCaption('states') }}</span>
         </summary>
@@ -123,7 +152,7 @@
           >}
         </fieldset>
       </details>
-      <details class="multi-filter">
+      <details class="multi-filter" [open]="isConfiguration">
         <summary>
           {{ t('assignee') }} <span>{{ filterCaption('assignees') }}</span>
         </summary>
@@ -149,7 +178,19 @@
       </details>
     </section>
   </div>
+  } @if (isWidget) {
+  <h2 class="widget-title">{{ widgetTitle() }}</h2>
+  } @if (isConfiguration) { @if (!validWidgetCount()) {
+  <p class="widget-validation" role="alert">{{ t('widgetSprintError') }}</p>
+  } @if (loading()) {
+  <p role="status">{{ t('loading') }}</p>
+  } @else if (errorText()) {
+  <p class="widget-validation" role="alert">{{ errorText() }}</p>
+  } @else if (!sprints().length) {
+  <p role="status">{{ t('missingSettings') }}</p>
+  } } @else {
   <section class="timeline-panel" [attr.aria-label]="t('timelineStatus')">
+    @if (!isWidget) {
     <div class="plan-meta">
       <div class="plan-summary">
         <h2>{{ t('executionPlan') }}</h2>
@@ -173,9 +214,11 @@
     <p class="scope-note">{{ t('partialEffortNote') }}</p>
     } @if (hasFilters()) {
     <p class="scope-note">{{ t('filterNote') }}</p>
-    } @if (notice()) {
+    } } @if (notice()) {
     <p role="status">{{ i18n.format(notice()!) }}</p>
-    } @if (loading()) {
+    } @if (widgetUnconfigured()) {
+    <div class="state-panel" role="status">{{ t('widgetConfigure') }}</div>
+    } @else if (loading()) {
     <div class="state-panel" role="status">{{ t('loading') }}</div>
     } @else if (errorText()) {
     <div class="state-panel error" role="alert">
@@ -231,6 +274,7 @@
     } @else {
     <div
       class="timeline-scroll"
+      #timelineViewport
       tabindex="0"
       [attr.aria-label]="t('timeline')"
       role="region"
@@ -239,7 +283,8 @@
         role="table"
         [attr.aria-label]="t('executionPlan')"
         class="timeline"
-        [style.min-width]="'calc(var(--item-column, 420px) + ' + selectedSprints().length * 150 + 'px)'"
+        [style.zoom]="isWidget ? widgetScale() : null"
+        [style.min-width]="'calc(var(--item-column, 420px) + ' + selectedSprints().length + ' * var(--sprint-column, 150px))'"
       >
         <div
           role="row"
@@ -367,6 +412,7 @@
     </div>
     } }
   </section>
+  }
   <dialog #itemDialog [attr.aria-label]="t('chooseItem')">
     <div class="dialog-heading">
       <h2>{{ t('chooseItem') }}</h2>
@@ -391,8 +437,10 @@
       }
     </ul>
   </dialog>
+  @if (viewMode === 'hub') {
   <footer>
     {{ t('readOnly') }} <span>·</span> {{ t('hierarchyFooter') }}
     <span>·</span> {{ t('openFooter') }}
   </footer>
+  }
 </main>

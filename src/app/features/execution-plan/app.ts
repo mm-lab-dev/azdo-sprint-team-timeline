@@ -1,4 +1,12 @@
 import { Localization } from "../../i18n/localization";
+import { VIEW_MODE } from "../../dashboard/view-mode";
+import {
+  defaultWidgetOptions,
+  parseWidgetOptions,
+  validSprintCount,
+  WidgetOptions,
+  widgetRange,
+} from "../../dashboard/settings";
 import {
   defaultFilters,
   FilterPreferences,
@@ -17,6 +25,7 @@ import {
   ElementRef,
   InjectionToken,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -75,6 +84,23 @@ export function errorMessage(
   templateUrl: "./app.html",
 })
 export class App {
+  readonly viewMode = inject(VIEW_MODE);
+  readonly isWidget = this.viewMode === "widget";
+  readonly isConfiguration = this.viewMode === "configuration";
+  readonly widgetTitle = signal("Sprint Timeline");
+  readonly widgetUnconfigured = signal(false);
+  readonly timelineViewport =
+    viewChild<ElementRef<HTMLElement>>("timelineViewport");
+  private readonly widgetWidth = signal(0);
+  readonly widgetScale = computed(() => {
+    const width = this.widgetWidth();
+    return width > 0
+      ? Math.min(1, width / (220 + 100 * this.selectedSprints().length))
+      : 1;
+  });
+  readonly sprintCount = signal(4);
+  readonly dashboardExpandAll = signal(true);
+  dashboardChange?: () => void;
   private readonly repository = inject(REPOSITORY);
   private readonly preferences = new FilterPreferences(inject(FILTER_SCOPE));
   private preferenceTeam = "";
@@ -96,10 +122,12 @@ export class App {
     cause?: unknown;
     stage?: MessageKey;
     range?: boolean;
+    message?: Message;
   } | null>(null);
   readonly errorText = computed(() => {
     const error = this.error();
     if (!error) return "";
+    if (error.message) return this.i18n.format(error.message);
     if (error.range) return this.t("rangeError");
     return (
       (error.stage ? this.t(error.stage) + ": " : "") +
@@ -143,7 +171,7 @@ export class App {
   );
   readonly grid = computed(
     () =>
-      `var(--item-column, 420px) repeat(${this.selectedSprints().length}, 150px)`,
+      `var(--item-column, 420px) repeat(${this.selectedSprints().length}, var(--sprint-column, 150px))`,
   );
   readonly plannedItems = computed(() => {
     const items = [];
@@ -195,7 +223,101 @@ export class App {
       ),
   );
   constructor() {
-    void this.initialize();
+    if (this.viewMode === "hub") void this.initialize();
+    effect((onCleanup) => {
+      const viewport = this.timelineViewport()?.nativeElement;
+      if (!this.isWidget || !viewport) return;
+      const observer = new ResizeObserver(([entry]) => {
+        this.widgetWidth.set(entry.contentRect.width);
+      });
+      observer.observe(viewport);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+  async loadDashboard(data: string) {
+    const version = ++this.generation;
+    const saved = parseWidgetOptions(data);
+    this.widgetUnconfigured.set(!saved && this.isWidget);
+    this.error.set(null);
+    this.graph.set({ items: [], seedIds: [], warnings: [] });
+    this.sprints.set([]);
+    this.teamId.set("");
+    if (this.widgetUnconfigured()) {
+      this.loading.set(false);
+      return;
+    }
+    const options = saved ?? defaultWidgetOptions();
+    this.filters.set({ ...options.filters });
+    this.savedAssigneeNames.set(options.assigneeNames);
+    this.sprintCount.set(options.sprintCount);
+    this.dashboardExpandAll.set(options.expandAll);
+    this.loading.set(true);
+    try {
+      const teams = await this.repository.teams();
+      if (version !== this.generation) return;
+      this.teams.set(teams);
+      const teamId = options.teamId || teams[0]?.id || "";
+      if (!teams.some((t) => t.id === teamId)) {
+        this.teamId.set(teamId);
+        this.error.set({ message: message("widgetTeamUnavailable") });
+        this.loading.set(false);
+        return;
+      }
+      await this.changeTeam(teamId);
+    } catch (cause) {
+      if (version === this.generation) {
+        this.error.set({ cause, stage: "teamsStage" });
+        this.loading.set(false);
+      }
+    }
+  }
+  dashboardOptions(): WidgetOptions {
+    return {
+      version: 1,
+      teamId: this.teamId(),
+      sprintCount: this.sprintCount(),
+      expandAll: this.dashboardExpandAll(),
+      filters: this.filters(),
+      assigneeNames: Object.fromEntries(
+        this.assignees()
+          .filter(
+            (p) =>
+              p.id !== unassignedId && this.filters().assignees?.includes(p.id),
+          )
+          .map((p) => [p.id, p.name]),
+      ),
+    };
+  }
+  dashboardValid() {
+    return (
+      !this.loading() &&
+      !this.errorText() &&
+      validSprintCount(this.sprintCount()) &&
+      this.sprints().length > 0 &&
+      this.teams().some((t) => t.id === this.teamId())
+    );
+  }
+  validWidgetCount() {
+    return validSprintCount(this.sprintCount());
+  }
+  async changeSprintCount(value: number | string) {
+    this.sprintCount.set(Number(value));
+    if (!this.validWidgetCount()) return;
+    this.range.set(
+      widgetRange(
+        this.sprints(),
+        this.sprintCount(),
+        this.mock ? "2026-11-16" : undefined,
+      ),
+    );
+    await this.refresh();
+    this.dashboardChange?.();
+  }
+  changeDashboardExpansion(value: boolean) {
+    this.dashboardExpandAll.set(value);
+    if (value) this.expandAll();
+    else this.collapseAll();
+    this.dashboardChange?.();
   }
   async initialize() {
     const version = ++this.generation;
@@ -220,7 +342,11 @@ export class App {
   }
   async changeTeam(id: string) {
     const version = ++this.generation;
-    if (id !== this.preferenceTeam) {
+    if (this.isConfiguration && this.teamId() && id !== this.teamId()) {
+      this.filters.update((f) => ({ ...f, states: null, assignees: null }));
+      this.savedAssigneeNames.set({});
+    }
+    if (this.viewMode === "hub" && id !== this.preferenceTeam) {
       const saved = this.preferences.read(id);
       this.savedAssigneeNames.set(saved.assigneeNames);
       this.filters.update((f) => ({
@@ -243,11 +369,22 @@ export class App {
       const sorted = sortSprints(settings.sprints);
       this.sprints.set(sorted);
       this.settingsWarnings.set(settings.warnings);
+      if (this.viewMode !== "hub" && !this.validWidgetCount()) {
+        this.loading.set(false);
+        return;
+      }
       // Fixed fixture clock makes mock demonstrations reproducible.
       this.range.set(
-        initialRange(sorted, this.mock ? "2026-11-16" : undefined),
+        this.viewMode === "hub"
+          ? initialRange(sorted, this.mock ? "2026-11-16" : undefined)
+          : widgetRange(
+              sorted,
+              this.sprintCount(),
+              this.mock ? "2026-11-16" : undefined,
+            ),
       );
       await this.refresh();
+      if (this.isConfiguration) this.dashboardChange?.();
     } catch (e) {
       if (version === this.generation) {
         this.error.set({ cause: e, stage: "settingsStage" });
@@ -291,7 +428,11 @@ export class App {
       this.expanded.set(
         new Set(
           result.items
-            .filter((i) => ["Epic", "Feature"].includes(i.type))
+            .filter(
+              (i) =>
+                (this.viewMode !== "hub" && this.dashboardExpandAll()) ||
+                ["Epic", "Feature"].includes(i.type),
+            )
             .map((i) => i.id),
         ),
       );
@@ -302,13 +443,15 @@ export class App {
     }
   }
   retry() {
+    if (this.viewMode !== "hub")
+      return this.loadDashboard(JSON.stringify(this.dashboardOptions()));
     return this.teams().length
       ? this.changeTeam(this.teamId())
       : this.initialize();
   }
   updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
     this.filters.update((f) => ({ ...f, [key]: value }));
-    if (key !== "search") this.saveFilters();
+    if (key !== "search" || this.isConfiguration) this.saveFilters();
   }
   toggleType(type: WorkItemType) {
     this.filters.update((f) => ({
@@ -336,6 +479,21 @@ export class App {
     this.saveFilters();
   }
   private saveFilters() {
+    if (this.viewMode !== "hub") {
+      this.savedAssigneeNames.set(
+        Object.fromEntries(
+          this.assignees()
+            .filter(
+              (p) =>
+                p.id !== unassignedId &&
+                this.filters().assignees?.includes(p.id),
+            )
+            .map((p) => [p.id, p.name]),
+        ),
+      );
+      this.dashboardChange?.();
+      return;
+    }
     if (!this.teamId()) return;
     const saved = this.preferences.save(
       this.teamId(),

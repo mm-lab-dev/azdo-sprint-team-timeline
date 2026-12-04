@@ -1,6 +1,6 @@
 # 実装結果・受け入れ確認
 
-検証日: 2026-12-01。0.1.0の実組織インストール後にTeamが空になる報告を受け、ブラウザー標準fetchの呼び出し不具合をローカルで再現・修正。修正後、利用者から実組織でのTeam選択・タイムライン表示の成功報告あり。0.3.2の全項目の実組織スモークは未実施です。
+検証日: 2026-12-04。0.1.0の実組織インストール後にTeamが空になる報告を受け、ブラウザー標準fetchの呼び出し不具合をローカルで再現・修正。修正後、利用者から実組織でのTeam選択・タイムライン表示の成功報告あり。0.4.2の全項目の実組織スモークは未実施です。
 
 ## 自動検証
 
@@ -23,7 +23,7 @@
 
 US自身が未計画の場合も、子Taskだけから実行期間を算出する単体ケースを含めています。Taskを取得・集約するためにUS自身のIterationを起点条件に要求しません。
 
-実行コマンド: `npm test -- --coverage`（69件）、`npm run test:e2e`（38件）、`npm run lint`、`npm run format:check`、`npm run package:vsix`。最終実行結果は全て成功。Angular strictTemplates/TypeScript strictでビルドしています。
+実行コマンド: `npm test -- --coverage`（84件）、`npm run test:e2e`（46件）、`npm run lint`、`npm run format:check`、`npm run package:vsix`。最終実行結果は全て成功。Angular strictTemplates/TypeScript strictでビルドしています。
 
 REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）をHTTP層からrepositoryまで通すテストで検証しています。これは実組織への接続成功を示すものではありません。
 
@@ -33,7 +33,7 @@ REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）�
 - Chromiumの1000行全展開・検索: 各約0.5秒。DOMの仮想化は未導入。ハードウェア・ブラウザー・負荷により変動します。
 - 正確な測定値は`artifacts/performance-domain.json`と`artifacts/performance-ui.json`。
 - ライト/ダーク画面: `artifacts/mock-light.png`、`artifacts/mock-dark.png`。画像を目視確認。
-- VSIX: `artifacts/mm-lab.azdo-sprint-timeline-0.3.2.vsix`。Bug対応と画面刷新を含み、同梱画像はPNG。表示名はSprint Timeline、publisherは`mm-lab`、一般公開用`public:true`。配布先組織の指定なし。今回の作業ではMarketplaceへのアップロード・公開は行っていません。
+- VSIX: `artifacts/mm-lab.azdo-sprint-timeline-0.4.2.vsix`。Bug対応と画面刷新を含み、同梱画像はPNG。表示名はSprint Timeline、publisherは`mm-lab`、一般公開用`public:true`。配布先組織の指定なし。今回の作業ではMarketplaceへのアップロード・公開は行っていません。
 - VSIXには配布用dist、掲載用README・画像・関連文書、MITライセンス・第三者表記、拡張manifestを含めます。node_modules・テストコード・トークンは含めません。
 
 ## 残る検証と制限
@@ -59,3 +59,17 @@ REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）�
 
 - USの子孫Taskの工数をSprint別に合算し、US自身・別Sprintの工数を含めないことを単体テストで確認。統合US、孫Task、欠損、見積0、有効な0%を含む。
 - Sprintごとの異なる進捗、負値・100%超、Task非表示・折りたたみ・状態フィルターでの集約値維持、日本語/英語のツールチップをE2Eで確認。
+
+## 0.4.0の追加確認
+
+- Dashboard用チャートと設定パネルを追加。現在Sprintから先へ1〜12件を表示し、Team・種類・状態・担当者・検索・展開設定をウィジェット単位で保存する。Hubのフィルター保存とは分離する。
+- 実SDKを用いた合成ホストでload/reload、プレビュー通知、保存・再読込、無効設定、削除済みTeamの復旧、競合応答をE2Eで確認。実組織でのDashboard確認とMarketplace検証は未実施。
+
+## 0.4.1の追加確認
+
+- 設定内容の高さをSDK.resizeでホストへ通知。初期200pxのiframe、取得後の拡張、フィルター開閉による縮小・拡張、幅320pxへの変更、通知の安定を実SDKのE2Eで確認。実組織での再確認は未実施。
+
+## 0.4.2の追加確認
+
+- 3×3サイズを追加。実際のチャート表示幅とSprint数から縮尺を算出し、文字・行・アイコン・列を一緒に縮小。縦方向はスクロールを維持する。
+- iframe幅320/480/960pxで横にはみ出さないこと、サイズ変更とSprint数変更への追従、縦スクロールを実SDKのE2Eで確認。実組織での再確認は未実施。
