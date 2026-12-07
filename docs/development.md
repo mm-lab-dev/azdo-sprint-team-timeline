@@ -51,7 +51,7 @@ SDK 4.2で認証、プロジェクト/Location取得、テーマ同期、ロー�
 
 ## VSIXと一般公開の準備
 
-表示名は`Sprint Team Timeline`、publisherは`mm-lab`、拡張IDは`azdo-sprint-team-timeline`です。配布方式は一般公開（`public:true`）で、配布先組織は指定しません。Marketplaceへのアップロード・公開は未実施です。別のpublisherを使う場合は指定して再生成してください。
+表示名は`Sprint Team Timeline`、publisherは`mm-lab`、拡張IDは既存の`azdo-sprint-timeline`を維持します。既存のcontribution IDと言語・フィルター設定キーも継続利用し、リポジトリ/npm/Angularプロジェクト名とビルド出力先は`azdo-sprint-team-timeline`です。配布方式は一般公開（`public:true`）で、配布先組織は指定しません。Marketplaceへのアップロード・公開は未実施です。別のpublisherを使う場合は指定して再生成してください。
 
 ```powershell
 $env:AZDO_PUBLISHER = 'your-publisher-id'

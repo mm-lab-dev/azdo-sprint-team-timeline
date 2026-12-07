@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "id": "azdo-sprint-team-timeline",
+  "id": "azdo-sprint-timeline",
   "publisher": "mm-lab",
   "version": "0.4.4",
   "name": "Sprint Team Timeline",
@@ -121,7 +121,7 @@
   ],
   "contributions": [
     {
-      "id": "azdo-sprint-team-timeline-hub",
+      "id": "azdo-sprint-timeline-hub",
       "type": "ms.vss-web.hub",
       "targets": ["ms.vss-work-web.work-hub-group"],
       "properties": {
@@ -130,11 +130,11 @@
       }
     },
     {
-      "id": "azdo-sprint-team-timeline-widget",
+      "id": "azdo-sprint-timeline-widget",
       "type": "ms.vss-dashboards-web.widget",
       "targets": [
         "ms.vss-dashboards-web.widget-catalog",
-        "mm-lab.azdo-sprint-team-timeline.azdo-sprint-team-timeline-widget-configuration"
+        "mm-lab.azdo-sprint-timeline.azdo-sprint-timeline-widget-configuration"
       ],
       "properties": {
         "name": "Sprint Team Timeline",
@@ -169,7 +169,7 @@
       }
     },
     {
-      "id": "azdo-sprint-team-timeline-widget-configuration",
+      "id": "azdo-sprint-timeline-widget-configuration",
       "type": "ms.vss-dashboards-web.widget-configuration",
       "targets": ["ms.vss-dashboards-web.widget-configuration"],
       "properties": {

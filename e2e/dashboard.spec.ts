@@ -364,7 +364,7 @@ async function openHost(
       host.dashboardEvents = [];
       host.dashboardOpened = [];
       const contribution =
-        "mm-lab.azdo-sprint-team-timeline.azdo-sprint-team-timeline-widget" +
+        "mm-lab.azdo-sprint-timeline.azdo-sprint-timeline-widget" +
         (configuration ? "-configuration" : "");
       const pending = new Map<number, (result: RpcResult) => void>();
       let nextId = 100000;
@@ -411,9 +411,9 @@ async function openHost(
                 webContext: { project: { id: "project-id", name: "Demo" } },
               },
               extension: {
-                id: "mm-lab.azdo-sprint-team-timeline",
+                id: "mm-lab.azdo-sprint-timeline",
                 publisherId: "mm-lab",
-                extensionId: "azdo-sprint-team-timeline",
+                extensionId: "azdo-sprint-timeline",
                 version: "0.3.2",
               },
               host: { id: "host-id", name: "Demo", type: 4, isHosted: true },
@@ -561,7 +561,7 @@ test("設定パネルの保存と変更通知をホストへ返し、Hubのブ�
 }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
-      'azdo-sprint-team-timeline.filters.v1:["host-id","project-id","user-id","alpha"]',
+      'azdo-sprint-timeline.filters.v1:["host-id","project-id","user-id","alpha"]',
       '{"version":1,"types":[],"states":[],"assignees":[]}',
     ),
   );
@@ -610,7 +610,7 @@ test("設定パネルの保存と変更通知をホストへ返し、Hubのブ�
       () =>
         JSON.parse(
           localStorage.getItem(
-            'azdo-sprint-team-timeline.filters.v1:["host-id","project-id","user-id","alpha"]',
+            'azdo-sprint-timeline.filters.v1:["host-id","project-id","user-id","alpha"]',
           )!,
         ).types,
     ),

@@ -25,7 +25,7 @@ export const defaultFilters = (): SavedFilters => ({
 });
 export function filterStorageKey(scope: FilterScope, teamId: string): string {
   return (
-    "azdo-sprint-team-timeline.filters.v1:" +
+    "azdo-sprint-timeline.filters.v1:" +
     JSON.stringify([scope.hostId, scope.projectId, scope.userId, teamId])
   );
 }

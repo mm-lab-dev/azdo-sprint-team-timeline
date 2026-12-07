@@ -2,7 +2,7 @@
 
 ## 0.4.4
 
-- Rename the extension to Sprint Team Timeline and align repository links, extension/contribution IDs, build paths and listing images with `azdo-sprint-team-timeline`.
+- Rename the display name to Sprint Team Timeline and align repository links, build paths and listing images with `azdo-sprint-team-timeline`. Preserve the existing extension/contribution IDs and browser-preference keys for upgrades.
 
 ## 0.4.3
 

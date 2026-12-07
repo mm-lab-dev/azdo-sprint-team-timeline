@@ -1,12 +1,12 @@
 # 0.4.4 public release preparation
 
-Extension ID: `azdo-sprint-team-timeline`. Display name: **Sprint Team Timeline**. Publisher: `mm-lab`.
+Extension ID: `azdo-sprint-timeline`. Display name: **Sprint Team Timeline**. Publisher: `mm-lab`.
 
 Source repository: https://github.com/mm-lab-dev/azdo-sprint-team-timeline
 
 The manifest is prepared for a public Marketplace listing (`public:true`). No recipient Azure DevOps organization is specified. Packaging is local; uploading and making the extension available through Marketplace are separate operations and have not been performed.
 
-Version 0.4.4 uses the renamed extension ID. It is a separate Marketplace identity from the previous ID; existing installations and dashboard widgets do not automatically migrate. Install the renamed extension and add/configure its widget when moving to this identity.
+Version 0.4.4 retains the existing publisher, extension ID, contribution IDs and browser-preference keys so it can update the existing Marketplace extension and dashboard widgets. Only the display name, repository/npm/Angular project names and build paths use the new name. Upload this VSIX through the existing listing's update action; do not create a separate extension.
 
 ## Build and review
 
@@ -14,7 +14,7 @@ Version 0.4.4 uses the renamed extension ID. It is a separate Marketplace identi
 npm run package:vsix
 ```
 
-This generates `artifacts/mm-lab.azdo-sprint-team-timeline-0.4.4.vsix`. The default publisher is taken from the manifest. Use `AZDO_PUBLISHER` only when building for a different authorized publisher.
+This generates `artifacts/mm-lab.azdo-sprint-timeline-0.4.4.vsix`. The default publisher is taken from the manifest. Use `AZDO_PUBLISHER` only when building for a different authorized publisher.
 
 Review the README, listing images, icon, MIT license, third-party notices, and [verification record](TESTING.md). The package contains production web assets and listing documentation. Tests, fixtures, dependency directories, caches, credentials, customer organization names, and local absolute paths are excluded. README images use absolute public GitHub URLs; push the updated screenshots to `main` before uploading the VSIX so the listing shows the matching UI.
 
@@ -32,7 +32,7 @@ SVG source artwork stays outside the packaged directories. The package command r
 ## Publish through Marketplace
 
 1. Sign in to [Marketplace publisher management](https://marketplace.visualstudio.com/manage) using an account that can publish under `mm-lab`.
-2. Select `mm-lab`, then **New extension → Azure DevOps**, and upload the reviewed VSIX. For an existing listing, use its update action instead.
+2. Select `mm-lab`, open the existing `azdo-sprint-timeline` listing, and use its update action to upload the reviewed VSIX. Its display name becomes **Sprint Team Timeline**.
 3. Confirm the public listing settings and complete any Marketplace validation or additional review.
 4. Once available, an authorized administrator can install the extension into their Azure DevOps organization from the public listing.
 
@@ -43,7 +43,7 @@ An optional CLI alternative, when publishing has been explicitly authorized:
 ```powershell
 npx tfx extension publish `
   --publisher mm-lab `
-  --vsix artifacts/mm-lab.azdo-sprint-team-timeline-0.4.4.vsix `
+  --vsix artifacts/mm-lab.azdo-sprint-timeline-0.4.4.vsix `
   --auth-type pat
 ```
 

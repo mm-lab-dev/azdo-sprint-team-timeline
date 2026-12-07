@@ -7,7 +7,7 @@
 Azure Boards の Delivery Plans は User Story 自身の Iteration Path または明示的日付を基準とし、子Taskが別スプリントに所属する状況を自動で実行期間へ反映できない。OGIT Ganttは日付ベースであり、スプリントそのものを横軸の単位にできない。本拡張は既存のWork ItemとIterationの情報だけで、スクラムチームの複数スプリントにわたる実行計画を可視化する。日付の二重入力をなくす。
 
 ## 3. 製品概要・MVP範囲
-- 仮称: Sprint Team Timeline。拡張ID: azdo-sprint-team-timeline（publisherは未決定）。
+- 仮称: Sprint Team Timeline。拡張ID: azdo-sprint-timeline（publisherは未決定）。
 - Azure DevOps Services の Boards 配下に専用Hubを追加する。単一プロジェクト・単一選択チームを対象とする。
 - 横軸は Sprint のみ。各Sprintを等幅1列とし、日・週・月目盛りは設けない。日付は列見出しの補助情報としてのみ表示する。
 - 縦軸は Feature > User Story > Task。展開・折りたたみ、Task非表示、USのみ表示を提供する。

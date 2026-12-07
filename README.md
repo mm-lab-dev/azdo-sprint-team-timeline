@@ -8,7 +8,7 @@ A Story's period includes its child Tasks' Sprints, even when the Story itself i
 
 ## Install and open
 
-Install [Sprint Team Timeline from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=mm-lab.azdo-sprint-team-timeline) into your Azure DevOps organization. Installation requires an authorized administrator.
+Install [Sprint Team Timeline from Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=mm-lab.azdo-sprint-timeline) into your Azure DevOps organization. Installation requires an authorized administrator.
 
 Open an Agile project and choose **Boards → Sprint Team Timeline**. Select a **Team**, a start Sprint, and an end Sprint.
 
