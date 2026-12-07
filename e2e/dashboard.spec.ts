@@ -14,6 +14,90 @@ type RpcResult = {
   error?: { message?: string; isValid?: boolean };
 };
 
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
+test("縦スクロール境界でもウィジェットの縮尺が振動しない", async ({ page }) => {
+  const host = await openHost(page);
+  await page.locator("iframe").evaluate((element) => {
+    element.style.width = "480px";
+  });
+  await host.invoke("load", [
+    settings({
+      ...defaultWidgetOptions(),
+      teamId: "alpha",
+      filters: {
+        ...defaultWidgetOptions().filters,
+        types: ["Epic", "Feature", "User Story", "Bug", "Task"],
+      },
+    }),
+  ]);
+  const viewport = host.app.locator(".timeline-scroll");
+  // Force a classic scrollbar so headless/overlay scrollbar settings cannot
+  // hide the width feedback loop exercised by this regression.
+  const boundary = await viewport.evaluate(async (element) => {
+    const frame = () =>
+      new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    const settle = async () => {
+      for (let i = 0; i < 8; i++) await frame();
+    };
+    element.style.scrollbarWidth = "auto";
+    element.style.scrollbarGutter = "auto";
+    element.style.overflowY = "hidden";
+    await settle();
+    const table = element.querySelector<HTMLElement>(".timeline")!;
+    const wide = {
+      width: element.clientWidth,
+      height: table.getBoundingClientRect().height,
+    };
+    element.style.overflowY = "scroll";
+    await settle();
+    const narrow = {
+      width: element.clientWidth,
+      height: table.getBoundingClientRect().height,
+    };
+    const chrome = window.innerHeight - element.clientHeight;
+    element.style.removeProperty("scrollbar-gutter");
+    return {
+      wide,
+      narrow,
+      height: Math.ceil(chrome + (wide.height + narrow.height) / 2),
+    };
+  });
+  expect(boundary.wide.width - boundary.narrow.width).toBeGreaterThan(0);
+  expect(boundary.wide.height - boundary.narrow.height).toBeGreaterThan(2);
+  const overflowStates = new Set<boolean>();
+  for (const offset of [0, -2, 2, -40, 40]) {
+    await page.locator("iframe").evaluate((element, height) => {
+      element.style.height = `${height}px`;
+    }, boundary.height + offset);
+    await viewport.evaluate((element) =>
+      element.style.removeProperty("overflow-y"),
+    );
+    const samples = await viewport.evaluate(async (element) => {
+      const values: string[] = [];
+      const table = element.querySelector<HTMLElement>(".timeline")!;
+      for (let i = 0; i < 60; i++) {
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+        if (i >= 15)
+          values.push(
+            `${element.clientWidth}:${getComputedStyle(table).zoom}:${element.scrollHeight > element.clientHeight}`,
+          );
+      }
+      return [...new Set(values)];
+    });
+    expect(samples).toHaveLength(1);
+    overflowStates.add(samples[0].endsWith(":true"));
+    expect(
+      await viewport.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+  }
+  expect([...overflowStates].sort()).toEqual([false, true]);
+});
+
 test("3×3を含むウィジェット幅にチャートを縮小し、縦スクロールを維持する", async ({
   page,
 }) => {
@@ -63,11 +147,16 @@ test("3×3を含むウィジェット幅にチャートを縮小し、縦スク�
         .toBeLessThan(1);
     }
   }
-  expect(
-    await viewport.evaluate(
-      (element) => element.scrollHeight > element.clientHeight,
-    ),
-  ).toBe(true);
+  await page.locator("iframe").evaluate((element) => {
+    element.style.height = "360px";
+  });
+  await expect
+    .poll(() =>
+      viewport.evaluate(
+        (element) => element.scrollHeight > element.clientHeight,
+      ),
+    )
+    .toBe(true);
   await viewport.evaluate((element) => {
     element.scrollTop = element.scrollHeight;
   });

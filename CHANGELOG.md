@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+- Fix dashboard chart flickering at the vertical scrolling threshold by reserving scrollbar space during width fitting.
+
 ## 0.4.2
 
 - Support 3×3 dashboard widgets and scale the chart to fit the available width while keeping vertical scrolling.

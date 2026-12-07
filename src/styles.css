@@ -1238,6 +1238,8 @@ main.widget-view {
   flex: 1;
   min-height: 0;
   max-height: none;
+  /* Keep the width used for zoom stable when vertical overflow changes. */
+  scrollbar-gutter: stable;
   border: 1px solid var(--line);
   border-radius: 6px;
 }
