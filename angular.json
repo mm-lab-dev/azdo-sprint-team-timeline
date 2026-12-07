@@ -3,7 +3,7 @@
   "version": 1,
   "cli": { "analytics": false, "cache": { "path": ".cache/angular" } },
   "projects": {
-    "azdo-sprint-timeline": {
+    "azdo-sprint-team-timeline": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -11,7 +11,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/azdo-sprint-timeline",
+            "outputPath": "dist/azdo-sprint-team-timeline",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
@@ -30,7 +30,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "buildTarget": "azdo-sprint-timeline:build" }
+          "options": { "buildTarget": "azdo-sprint-team-timeline:build" }
         }
       }
     }

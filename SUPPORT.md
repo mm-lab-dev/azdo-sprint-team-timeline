@@ -1,6 +1,6 @@
 # Support
 
-Report bugs and request features through the [GitHub issue tracker](https://github.com/mm-lab-dev/azdo-sprint-timeline/issues).
+Report bugs and request features through the [GitHub issue tracker](https://github.com/mm-lab-dev/azdo-sprint-team-timeline/issues).
 
 Include the extension version, browser and operating system, the selected Sprint range, the display mode, reproduction steps, and whether the problem also occurs with mock data. A screenshot or a small anonymized Feature / User Story / Task example can help.
 

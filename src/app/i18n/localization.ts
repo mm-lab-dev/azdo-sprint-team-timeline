@@ -8,7 +8,7 @@ import {
   resolveLanguage,
   validPreference,
 } from "./messages";
-const storageKey = "azdo-sprint-timeline.language";
+const storageKey = "azdo-sprint-team-timeline.language";
 @Injectable({ providedIn: "root" })
 export class Localization {
   readonly preference = signal<LanguagePreference>(this.savedPreference());

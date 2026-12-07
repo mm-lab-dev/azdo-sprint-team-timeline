@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- Rename the extension to Sprint Team Timeline and align repository links, extension/contribution IDs, build paths and listing images with `azdo-sprint-team-timeline`.
+
 ## 0.4.3
 
 - Fix dashboard chart flickering at the vertical scrolling threshold by reserving scrollbar space during width fitting.

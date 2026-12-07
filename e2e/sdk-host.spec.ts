@@ -69,16 +69,16 @@ async function openSdkHost(
         if (request.methodName === "initialHandshake")
           result = {
             contributionId:
-              "mm-lab.azdo-sprint-timeline.azdo-sprint-timeline-hub",
+              "mm-lab.azdo-sprint-team-timeline.azdo-sprint-team-timeline-hub",
             context: {
               pageContext: {
                 globalization: { culture },
                 webContext: { project: { id: "project-id", name: "Demo" } },
               },
               extension: {
-                id: "mm-lab.azdo-sprint-timeline",
+                id: "mm-lab.azdo-sprint-team-timeline",
                 publisherId: "mm-lab",
-                extensionId: "azdo-sprint-timeline",
+                extensionId: "azdo-sprint-team-timeline",
                 version: "0.1.1",
               },
               host: {

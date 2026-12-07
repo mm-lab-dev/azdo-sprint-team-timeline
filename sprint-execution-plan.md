@@ -1,4 +1,4 @@
-# Sprint Timeline — Azure DevOps 拡張機能 開発企画書
+# Sprint Team Timeline — Azure DevOps 拡張機能 開発企画書
 
 ## 1. Codexへの指示
 本書を実装仕様の初版とする。既存リポジトリがあれば AGENTS.md、package.json、構成を先に確認し、既存規約を優先する。空のリポジトリなら下記構成で初期化する。実装前に公式SDKの型定義・必要スコープ・API上限を確認し、差異は docs/decisions.md に記録する。モックで動作する縦断的なMVPを先に完成させ、次に実API接続、テスト、VSIX化を行う。実装・テスト・ビルド結果と未検証事項を報告する。公開・組織へのインストール・有料サービスの契約は勝手に実行しない。
@@ -7,7 +7,7 @@
 Azure Boards の Delivery Plans は User Story 自身の Iteration Path または明示的日付を基準とし、子Taskが別スプリントに所属する状況を自動で実行期間へ反映できない。OGIT Ganttは日付ベースであり、スプリントそのものを横軸の単位にできない。本拡張は既存のWork ItemとIterationの情報だけで、スクラムチームの複数スプリントにわたる実行計画を可視化する。日付の二重入力をなくす。
 
 ## 3. 製品概要・MVP範囲
-- 仮称: Sprint Timeline。拡張ID: azdo-sprint-timeline（publisherは未決定）。
+- 仮称: Sprint Team Timeline。拡張ID: azdo-sprint-team-timeline（publisherは未決定）。
 - Azure DevOps Services の Boards 配下に専用Hubを追加する。単一プロジェクト・単一選択チームを対象とする。
 - 横軸は Sprint のみ。各Sprintを等幅1列とし、日・週・月目盛りは設けない。日付は列見出しの補助情報としてのみ表示する。
 - 縦軸は Feature > User Story > Task。展開・折りたたみ、Task非表示、USのみ表示を提供する。
@@ -18,7 +18,7 @@ Azure Boards の Delivery Plans は User Story 自身の Iteration Path また�
 
 ## 4. UI仕様
 ```text
-Boards > Sprint Timeline
+Boards > Sprint Team Timeline
 [Team ▼] [開始 Sprint ▼] [終了 Sprint ▼] [更新]
 [表示: Feature / US / Task ▼] [すべて展開] [すべて折りたたむ]
 [検索: ID / タイトル] [状態 ▼] [担当者 ▼]
@@ -130,7 +130,7 @@ interface PlanNode { item: Item; children: PlanNode[]; activeSprints: number[]; 
 日付は日単位の比較に正規化し、UTC/ローカル変換による日付ずれを防ぐ。並行リクエストは制限し、429/一時的5xxには上限付きバックオフとRetry-After対応。チーム変更や更新で古い応答を破棄する。トークンやWork Item本文をログに残さない。
 
 ## 8. 拡張機能パッケージング
-- contribution type: ms.vss-web.hub、target: ms.vss-work-web.work-hub-group、name: Sprint Timeline。
+- contribution type: ms.vss-web.hub、target: ms.vss-work-web.work-hub-group、name: Sprint Team Timeline。
 - manifest scopesは読み取り専用の vso.work を基本とし、チーム一覧に必要な追加スコープ（例: vso.project）は公式仕様で確認のうえ最小限追加する。
 - SDK認証を使用しPATを保存しない。ユーザーの既存権限を迂回しない。外部送信・テレメトリなし。永続化は必要ならチーム/表示設定のみ、Work Itemやトークンは保存しない。
 - Angularの相対assetパス（base href等）とiframe内動作を確認する。SDKのテーマ通知・ロード完了通知を実装する。
@@ -216,7 +216,7 @@ interface PlanNode { item: Item; children: PlanNode[]; activeSprints: number[]; 
 
 ## 18. ダッシュボードウィジェット
 
-- Sprint TimelineをAzure DevOpsのDashboard widgetとして追加する。本体はコンパクトなチャートを表示し、Team・表示種類・状態・担当者・検索・階層の展開・表示Sprint数は設定パネルへまとめる。
+- Sprint Team TimelineをAzure DevOpsのDashboard widgetとして追加する。本体はコンパクトなチャートを表示し、Team・表示種類・状態・担当者・検索・階層の展開・表示Sprint数は設定パネルへまとめる。
 - 現在のSprintを1件目として先へN件（1〜12）を表示し、登録Sprint数が不足する場合は存在する分まで表示する。横軸は等幅Sprintのままとする。
 - ウィジェットごとの設定をDashboardのcustomSettingsに保存する。Hubの個人設定と混在させず、設定変更通知でプレビューを更新する。
 - 未設定・破損設定、設定Teamの参照不能、権限/通信エラーを空の成功結果として隠さない。既存の期間集約・USのSprint別進捗・Work Item遷移を共用する。

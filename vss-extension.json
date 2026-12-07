@@ -1,9 +1,9 @@
 {
   "manifestVersion": 1,
-  "id": "azdo-sprint-timeline",
+  "id": "azdo-sprint-team-timeline",
   "publisher": "mm-lab",
-  "version": "0.4.3",
-  "name": "Sprint Timeline",
+  "version": "0.4.4",
+  "name": "Sprint Team Timeline",
   "description": "Read-only Sprint timeline for Epics, Features, User Stories, Bugs and Tasks, with periods aggregated from child Tasks.",
   "public": true,
   "icons": {
@@ -20,14 +20,14 @@
   },
   "repository": {
     "type": "git",
-    "uri": "https://github.com/mm-lab-dev/azdo-sprint-timeline"
+    "uri": "https://github.com/mm-lab-dev/azdo-sprint-team-timeline"
   },
   "links": {
     "getstarted": {
-      "uri": "https://github.com/mm-lab-dev/azdo-sprint-timeline#install-and-open"
+      "uri": "https://github.com/mm-lab-dev/azdo-sprint-team-timeline#install-and-open"
     },
     "support": {
-      "uri": "https://github.com/mm-lab-dev/azdo-sprint-timeline/issues"
+      "uri": "https://github.com/mm-lab-dev/azdo-sprint-team-timeline/issues"
     }
   },
   "screenshots": [
@@ -107,11 +107,11 @@
       "addressable": true
     },
     {
-      "path": "dist/azdo-sprint-timeline/3rdpartylicenses.txt",
+      "path": "dist/azdo-sprint-team-timeline/3rdpartylicenses.txt",
       "addressable": false
     },
     {
-      "path": "dist/azdo-sprint-timeline/browser",
+      "path": "dist/azdo-sprint-team-timeline/browser",
       "addressable": true
     },
     {
@@ -121,27 +121,27 @@
   ],
   "contributions": [
     {
-      "id": "azdo-sprint-timeline-hub",
+      "id": "azdo-sprint-team-timeline-hub",
       "type": "ms.vss-web.hub",
       "targets": ["ms.vss-work-web.work-hub-group"],
       "properties": {
-        "name": "Sprint Timeline",
-        "uri": "dist/azdo-sprint-timeline/browser/index.html"
+        "name": "Sprint Team Timeline",
+        "uri": "dist/azdo-sprint-team-timeline/browser/index.html"
       }
     },
     {
-      "id": "azdo-sprint-timeline-widget",
+      "id": "azdo-sprint-team-timeline-widget",
       "type": "ms.vss-dashboards-web.widget",
       "targets": [
         "ms.vss-dashboards-web.widget-catalog",
-        "mm-lab.azdo-sprint-timeline.azdo-sprint-timeline-widget-configuration"
+        "mm-lab.azdo-sprint-team-timeline.azdo-sprint-team-timeline-widget-configuration"
       ],
       "properties": {
-        "name": "Sprint Timeline",
+        "name": "Sprint Team Timeline",
         "description": "A compact Sprint timeline with team and filter settings.",
         "catalogIconUrl": "resources/icon.png",
         "previewImageUrl": "resources/dashboard-preview.png",
-        "uri": "dist/azdo-sprint-timeline/browser/index.html?view=widget",
+        "uri": "dist/azdo-sprint-team-timeline/browser/index.html?view=widget",
         "isNameConfigurable": true,
         "supportedSizes": [
           {
@@ -169,13 +169,13 @@
       }
     },
     {
-      "id": "azdo-sprint-timeline-widget-configuration",
+      "id": "azdo-sprint-team-timeline-widget-configuration",
       "type": "ms.vss-dashboards-web.widget-configuration",
       "targets": ["ms.vss-dashboards-web.widget-configuration"],
       "properties": {
-        "name": "Sprint Timeline settings",
+        "name": "Sprint Team Timeline settings",
         "description": "Configure team, Sprint count and filters.",
-        "uri": "dist/azdo-sprint-timeline/browser/index.html?view=widget-config"
+        "uri": "dist/azdo-sprint-team-timeline/browser/index.html?view=widget-config"
       }
     }
   ]

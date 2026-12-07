@@ -1,11 +1,11 @@
-Third-party runtime notices for azdo-sprint-timeline
+Third-party runtime notices for azdo-sprint-team-timeline
 
 The production build contains third-party open-source dependencies, including
 Angular, RxJS, PrimeNG, PrimeUIX themes, tslib, and the Azure DevOps extension
 SDK/API packages. Their licenses remain with their respective authors.
 
 Angular's build process extracts bundled license notices to:
-  dist/azdo-sprint-timeline/3rdpartylicenses.txt
+  dist/azdo-sprint-team-timeline/3rdpartylicenses.txt
 
 That generated file is included in every VSIX alongside this notice and the
 project's MIT license. Consult it for the bundled copyright and license text.

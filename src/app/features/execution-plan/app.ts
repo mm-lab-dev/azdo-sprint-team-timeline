@@ -87,7 +87,7 @@ export class App {
   readonly viewMode = inject(VIEW_MODE);
   readonly isWidget = this.viewMode === "widget";
   readonly isConfiguration = this.viewMode === "configuration";
-  readonly widgetTitle = signal("Sprint Timeline");
+  readonly widgetTitle = signal("Sprint Team Timeline");
   readonly widgetUnconfigured = signal(false);
   readonly timelineViewport =
     viewChild<ElementRef<HTMLElement>>("timelineViewport");

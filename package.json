@@ -1,19 +1,19 @@
 {
-  "name": "azdo-sprint-timeline",
-  "version": "0.4.3",
+  "name": "azdo-sprint-team-timeline",
+  "version": "0.4.4",
   "private": true,
-  "displayName": "Sprint Timeline",
+  "displayName": "Sprint Team Timeline",
   "description": "A read-only Azure Boards Sprint timeline aggregated from child Tasks.",
   "publisher": "mm-lab",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mm-lab-dev/azdo-sprint-timeline.git"
+    "url": "https://github.com/mm-lab-dev/azdo-sprint-team-timeline.git"
   },
   "bugs": {
-    "url": "https://github.com/mm-lab-dev/azdo-sprint-timeline/issues"
+    "url": "https://github.com/mm-lab-dev/azdo-sprint-team-timeline/issues"
   },
-  "homepage": "https://github.com/mm-lab-dev/azdo-sprint-timeline#readme",
+  "homepage": "https://github.com/mm-lab-dev/azdo-sprint-team-timeline#readme",
   "engines": {
     "node": ">=22.12.0",
     "npm": ">=10"

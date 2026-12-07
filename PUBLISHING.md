@@ -1,10 +1,12 @@
-# 0.4.3 public release preparation
+# 0.4.4 public release preparation
 
-Extension ID: `azdo-sprint-timeline`. Display name: **Sprint Timeline**. Publisher: `mm-lab`.
+Extension ID: `azdo-sprint-team-timeline`. Display name: **Sprint Team Timeline**. Publisher: `mm-lab`.
 
-Source repository: https://github.com/mm-lab-dev/azdo-sprint-timeline
+Source repository: https://github.com/mm-lab-dev/azdo-sprint-team-timeline
 
 The manifest is prepared for a public Marketplace listing (`public:true`). No recipient Azure DevOps organization is specified. Packaging is local; uploading and making the extension available through Marketplace are separate operations and have not been performed.
+
+Version 0.4.4 uses the renamed extension ID. It is a separate Marketplace identity from the previous ID; existing installations and dashboard widgets do not automatically migrate. Install the renamed extension and add/configure its widget when moving to this identity.
 
 ## Build and review
 
@@ -12,7 +14,7 @@ The manifest is prepared for a public Marketplace listing (`public:true`). No re
 npm run package:vsix
 ```
 
-This generates `artifacts/mm-lab.azdo-sprint-timeline-0.4.3.vsix`. The default publisher is taken from the manifest. Use `AZDO_PUBLISHER` only when building for a different authorized publisher.
+This generates `artifacts/mm-lab.azdo-sprint-team-timeline-0.4.4.vsix`. The default publisher is taken from the manifest. Use `AZDO_PUBLISHER` only when building for a different authorized publisher.
 
 Review the README, listing images, icon, MIT license, third-party notices, and [verification record](TESTING.md). The package contains production web assets and listing documentation. Tests, fixtures, dependency directories, caches, credentials, customer organization names, and local absolute paths are excluded. README images use absolute public GitHub URLs; push the updated screenshots to `main` before uploading the VSIX so the listing shows the matching UI.
 
@@ -41,7 +43,7 @@ An optional CLI alternative, when publishing has been explicitly authorized:
 ```powershell
 npx tfx extension publish `
   --publisher mm-lab `
-  --vsix artifacts/mm-lab.azdo-sprint-timeline-0.4.3.vsix `
+  --vsix artifacts/mm-lab.azdo-sprint-team-timeline-0.4.4.vsix `
   --auth-type pat
 ```
 

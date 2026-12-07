@@ -15,7 +15,7 @@ import type { App } from "../features/execution-plan/app";
 export function registerDashboard(app: App) {
   let context: IWidgetConfigurationContext | undefined;
   const load = async (settings: WidgetSettings) => {
-    app.widgetTitle.set(settings.name || "Sprint Timeline");
+    app.widgetTitle.set(settings.name || "Sprint Team Timeline");
     await app.loadDashboard(settings.customSettings?.data || "");
     if (app.widgetUnconfigured()) return WidgetStatusHelper.Unconfigured();
     return app.errorText() && !app.isConfiguration

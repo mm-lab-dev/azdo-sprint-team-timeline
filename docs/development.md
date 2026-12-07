@@ -51,7 +51,7 @@ SDK 4.2で認証、プロジェクト/Location取得、テーマ同期、ロー�
 
 ## VSIXと一般公開の準備
 
-表示名は`Sprint Timeline`、publisherは`mm-lab`、拡張IDは`azdo-sprint-timeline`です。配布方式は一般公開（`public:true`）で、配布先組織は指定しません。Marketplaceへのアップロード・公開は未実施です。別のpublisherを使う場合は指定して再生成してください。
+表示名は`Sprint Team Timeline`、publisherは`mm-lab`、拡張IDは`azdo-sprint-team-timeline`です。配布方式は一般公開（`public:true`）で、配布先組織は指定しません。Marketplaceへのアップロード・公開は未実施です。別のpublisherを使う場合は指定して再生成してください。
 
 ```powershell
 $env:AZDO_PUBLISHER = 'your-publisher-id'
@@ -60,7 +60,7 @@ npm run package:vsix
 
 1. 利用者がMarketplaceのpublisher管理画面で公開権限を確認し、レビュー済みのVSIXをAzure DevOps拡張としてアップロードします。公開手順は[Publishing](../PUBLISHING.md)を参照してください。
 2. 組織管理者が`vso.work` / `vso.project`の読み取り権限を確認してインストールします。
-3. AgileプロジェクトのBoards → Sprint Timelineを開きます。
+3. AgileプロジェクトのBoards → Sprint Team Timelineを開きます。
 4. [手動スモーク手順](manual-smoke.md)でA14を確認します。
 
 この作業では公開・アップロード・組織へのインストールを実行しません。実組織テストなしでA14を合格にしません。
