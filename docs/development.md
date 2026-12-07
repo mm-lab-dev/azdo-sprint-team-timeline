@@ -51,7 +51,7 @@ SDK 4.2で認証、プロジェクト/Location取得、テーマ同期、ロー�
 
 ## VSIXと一般公開の準備
 
-表示名は`Sprint Team Timeline`、publisherは`mm-lab`、拡張IDは既存の`azdo-sprint-timeline`を維持します。既存のcontribution IDと言語・フィルター設定キーも継続利用し、リポジトリ/npm/Angularプロジェクト名とビルド出力先は`azdo-sprint-team-timeline`です。配布方式は一般公開（`public:true`）で、配布先組織は指定しません。Marketplaceへのアップロード・公開は未実施です。別のpublisherを使う場合は指定して再生成してください。
+表示名は`Sprint Team Timeline`、publisherは`mm-lab`、拡張IDは既存の`azdo-sprint-timeline`を維持します。既存のcontribution IDと言語設定キーを継続利用し、フィルター設定はversion 2へ更新して、リポジトリ/npm/Angularプロジェクト名とビルド出力先は`azdo-sprint-team-timeline`です。配布方式は一般公開（`public:true`）で、配布先組織は指定しません。Marketplaceへのアップロード・公開は未実施です。別のpublisherを使う場合は指定して再生成してください。
 
 ```powershell
 $env:AZDO_PUBLISHER = 'your-publisher-id'
@@ -81,9 +81,9 @@ npm run package:vsix
 
 ## フィルターの保存
 
-`src/app/preferences/filter-preferences.ts`で表示種類・状態・担当者を保存します。SDKのhost/project/userのIDとTeam IDでキーを分離し、初回の取得前に復元します。Epicも初回から取得対象へ反映します。検索・Sprint範囲・展開状態は保存しません。保存はバージョン付きJSONで、全選択はnull、全解除は空配列です。担当者は選択したIDと表示名だけを記録し、画像URLやWork Item本文は保存しません。
+`src/app/preferences/filter-preferences.ts`で種類・状態・担当者の除外リストを保存します。SDKのhost/project/userのIDとTeam IDでキーを分離し、初回の取得前に復元します。Epicも初回から取得対象へ反映します。検索・Sprint範囲・展開状態は保存しません。全選択は空の除外リスト、全解除は現在の候補を除外リストへ登録します。担当者は除外したIDと表示名だけを記録し、画像URLやWork Item本文は保存しません。
 
-範囲内にいない選択肢も設定とチェック欄に保持し、全選択・全解除から変更できます。JSON破損・未対応スキーマは初期値へ戻し、不正なフィールドは検証します。ストレージが利用できない場合は同じタブ内のメモリーでTeamごとの選択を維持します。
+後から見つかった状態・担当者・未除外の対応種類は自動表示します。範囲内にいない除外候補も設定とチェック欄に保持し、除外を解除できます。保存形式はversion 2、Hubのキーは`azdo-sprint-timeline.filters.v2:`です。旧形式は移行せず、Hubは既定値、ダッシュボードは再設定とします。ストレージが利用できない場合も同じタブ内では設定を維持します。
 
 ## ダッシュボードウィジェット
 

@@ -12,70 +12,78 @@ export interface FilterScope {
   userId: string;
 }
 export interface SavedFilters {
-  types: WorkItemType[];
-  states: string[] | null;
-  assignees: string[] | null;
+  excludedTypes: WorkItemType[];
+  excludedStates: string[];
+  excludedAssignees: string[];
   assigneeNames: Record<string, string>;
 }
 export const defaultFilters = (): SavedFilters => ({
-  types: ["Feature", "User Story", "Bug", "Task"],
-  states: null,
-  assignees: null,
+  excludedTypes: ["Epic"],
+  excludedStates: [],
+  excludedAssignees: [],
   assigneeNames: {},
 });
 export function filterStorageKey(scope: FilterScope, teamId: string): string {
   return (
-    "azdo-sprint-timeline.filters.v1:" +
+    "azdo-sprint-timeline.filters.v2:" +
     JSON.stringify([scope.hostId, scope.projectId, scope.userId, teamId])
   );
 }
-function stringList(value: unknown): string[] | undefined {
-  return Array.isArray(value) &&
+export function stringList(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) &&
     value.every((v) => typeof v === "string" && v.length > 0)
-    ? [...new Set(value)]
-    : undefined;
+  );
+}
+export function validExclusions(
+  value: unknown,
+): value is Pick<
+  Filters,
+  "excludedTypes" | "excludedStates" | "excludedAssignees"
+> {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  return (
+    stringList(record["excludedTypes"]) &&
+    record["excludedTypes"].every((t) =>
+      workItemTypes.includes(t as WorkItemType),
+    ) &&
+    stringList(record["excludedStates"]) &&
+    stringList(record["excludedAssignees"])
+  );
 }
 export function parseFilters(raw: string | null): SavedFilters {
-  const fallback = defaultFilters();
   try {
-    const value: unknown = JSON.parse(raw || "null");
-    if (
-      !value ||
-      typeof value !== "object" ||
-      !("version" in value) ||
-      value.version !== 1
-    )
-      return fallback;
-    const record = value as Record<string, unknown>;
-    const types = stringList(record["types"]);
-    const assignees = stringList(record["assignees"]);
-    const names = record["assigneeNames"];
+    const value = JSON.parse(raw || "null") as Record<string, unknown> | null;
+    const names = value?.["assigneeNames"];
+    if (!value || value["version"] !== 2 || !validExclusions(value))
+      return defaultFilters();
+    const excludedAssignees = [...new Set(value.excludedAssignees)];
     return {
-      types: types?.every((type) =>
-        workItemTypes.includes(type as WorkItemType),
-      )
-        ? (types as WorkItemType[])
-        : fallback.types,
-      states: stringList(record["states"]) ?? null,
-      assignees: assignees ?? null,
+      excludedTypes: [...new Set(value.excludedTypes)],
+      excludedStates: [...new Set(value.excludedStates)],
+      excludedAssignees,
       assigneeNames:
         names && typeof names === "object" && !Array.isArray(names)
           ? Object.fromEntries(
               Object.entries(names).filter(
-                ([id, name]) =>
-                  assignees?.includes(id) &&
-                  id !== unassignedId &&
-                  typeof name === "string" &&
-                  name.length > 0,
+                (entry): entry is [string, string] => {
+                  const [id, name] = entry;
+                  return (
+                    excludedAssignees.includes(id) &&
+                    id !== unassignedId &&
+                    typeof name === "string" &&
+                    name.length > 0
+                  );
+                },
               ),
             )
           : {},
     };
   } catch {
-    return fallback;
+    return defaultFilters();
   }
 }
-
 export class FilterPreferences {
   private readonly memory = new Map<string, SavedFilters>();
   constructor(
@@ -84,27 +92,28 @@ export class FilterPreferences {
       localStorage,
   ) {}
   read(teamId: string): SavedFilters {
-    const key = filterStorageKey(this.scope, teamId);
-    const cached = this.memory.get(key);
+    const key = filterStorageKey(this.scope, teamId),
+      cached = this.memory.get(key);
     if (cached) return cached;
     let value = defaultFilters();
     try {
       value = parseFilters(this.storage().getItem(key));
     } catch {
-      /* Storage can be blocked in an iframe. */
+      /* Browser storage may be blocked. */
     }
     this.memory.set(key, value);
     return value;
   }
   save(teamId: string, filters: Filters, people: Assignee[]): SavedFilters {
     const value: SavedFilters = {
-      types: [...filters.types],
-      states: filters.states === null ? null : [...filters.states],
-      assignees: filters.assignees === null ? null : [...filters.assignees],
+      excludedTypes: [...filters.excludedTypes],
+      excludedStates: [...filters.excludedStates],
+      excludedAssignees: [...filters.excludedAssignees],
       assigneeNames: Object.fromEntries(
         people
           .filter(
-            (p) => p.id !== unassignedId && filters.assignees?.includes(p.id),
+            (p) =>
+              p.id !== unassignedId && filters.excludedAssignees.includes(p.id),
           )
           .map((p) => [p.id, p.name]),
       ),
@@ -112,9 +121,9 @@ export class FilterPreferences {
     const key = filterStorageKey(this.scope, teamId);
     this.memory.set(key, value);
     try {
-      this.storage().setItem(key, JSON.stringify({ version: 1, ...value }));
+      this.storage().setItem(key, JSON.stringify({ version: 2, ...value }));
     } catch {
-      /* Keep the selection in memory when storage is unavailable. */
+      /* Keep preferences in memory. */
     }
     return value;
   }

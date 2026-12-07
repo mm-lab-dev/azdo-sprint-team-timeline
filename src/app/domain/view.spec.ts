@@ -1,12 +1,11 @@
 import { items, sprints } from "../../../fixtures/mock";
 import { buildPlan, visibleRows } from "./plan";
 import { Filters, Item } from "./model";
-import { unassignedId } from "./assignee";
 const filters: Filters = {
   search: "",
-  types: ["Feature", "User Story", "Task"],
-  states: null,
-  assignees: null,
+  excludedTypes: ["Epic", "Bug"],
+  excludedStates: [],
+  excludedAssignees: [],
 };
 function data() {
   const base = (id: number) => items.find((i) => i.id === id)!;
@@ -89,25 +88,47 @@ test("中間の種類を省略しても、実際の親が違う同タイトル�
   const { plan, expanded } = data();
   const rows = visibleRows(
     plan,
-    { ...filters, types: ["Feature", "Task"] },
+    { ...filters, excludedTypes: ["Epic", "User Story", "Bug"] },
     expanded,
   );
   expect(rows.find((r) => r.node.item.id === 201)?.depth).toBe(1);
   expect(rows.filter((r) => r.node.item.title === "共通Task")).toHaveLength(2);
   expect(rows.some((r) => r.node.item.type === "User Story")).toBe(false);
   expect(
-    visibleRows(plan, { ...filters, types: ["Task"] }, new Set()).every(
-      (r) => r.depth === 0 && !r.hasChildren,
-    ),
+    visibleRows(
+      plan,
+      { ...filters, excludedTypes: ["Epic", "Feature", "User Story", "Bug"] },
+      new Set(),
+    ).every((r) => r.depth === 0 && !r.hasChildren),
   ).toBe(true);
-  expect(visibleRows(plan, { ...filters, types: [] }, expanded)).toEqual([]);
+  expect(
+    visibleRows(
+      plan,
+      {
+        ...filters,
+        excludedTypes: ["Epic", "Feature", "User Story", "Bug", "Task"],
+      },
+      expanded,
+    ),
+  ).toEqual([]);
 });
-test("複数状態はOR、状態と担当者はAND、同名担当者はIDで区別", () => {
+test("状態と担当者は除外リストでAND判定し、同名担当者はIDで区別", () => {
   const { plan, expanded } = data();
   const before = JSON.stringify(plan);
   const rows = visibleRows(
     plan,
-    { ...filters, states: ["Active", "Closed"], assignees: ["person-b"] },
+    {
+      ...filters,
+      excludedStates: ["New"],
+      excludedAssignees: [
+        "Aki",
+        "Ren",
+        "Mina",
+        "Kai",
+        "person-a",
+        "__unassigned__",
+      ],
+    },
     expanded,
   );
   expect(rows.flatMap((r) => r.members.map((n) => n.item.id))).toEqual([
@@ -116,11 +137,101 @@ test("複数状態はOR、状態と担当者はAND、同名担当者はIDで区�
   expect(rows.find((r) => r.node.item.id === 101)?.members[0].interval).toEqual(
     [1, 3],
   );
-  expect(visibleRows(plan, { ...filters, states: [] }, expanded)).toEqual([]);
-  expect(visibleRows(plan, { ...filters, assignees: [] }, expanded)).toEqual(
-    [],
-  );
+  expect(
+    visibleRows(
+      plan,
+      { ...filters, excludedStates: ["Active", "Closed", "New"] },
+      expanded,
+    ),
+  ).toEqual([]);
+  expect(
+    visibleRows(
+      plan,
+      {
+        ...filters,
+        excludedAssignees: [
+          "Aki",
+          "Ren",
+          "Mina",
+          "Kai",
+          "person-a",
+          "person-b",
+          "__unassigned__",
+        ],
+      },
+      expanded,
+    ),
+  ).toEqual([]);
   expect(JSON.stringify(plan)).toBe(before);
+});
+
+test("後から見つかった状態・担当者・未除外の種類を表示し、指定した項目だけ除外する", () => {
+  const base = items.find((i) => i.type === "Task")!;
+  const values: Item[] = [
+    {
+      ...base,
+      id: 801,
+      parentId: undefined,
+      state: "Review",
+      assignedToId: "new-person",
+      assignedTo: "New person",
+    },
+    {
+      ...base,
+      id: 802,
+      parentId: undefined,
+      state: "Closed",
+      assignedToId: "new-person",
+    },
+    {
+      ...base,
+      id: 803,
+      parentId: undefined,
+      state: "Review",
+      assignedToId: "excluded-person",
+    },
+    {
+      ...base,
+      id: 804,
+      parentId: undefined,
+      type: "Bug",
+      state: "Review",
+      assignedToId: "new-person",
+    },
+  ];
+  const plan = buildPlan(
+    { items: values, seedIds: values.map((i) => i.id), warnings: [] },
+    sprints,
+    [1, 3],
+  );
+  const exclusions: Filters = {
+    search: "",
+    excludedTypes: ["Feature", "Epic"],
+    excludedStates: ["Closed"],
+    excludedAssignees: ["excluded-person"],
+  };
+  expect(
+    visibleRows(plan, exclusions, new Set()).map((r) => r.node.item.id),
+  ).toEqual([801, 804]);
+  expect(
+    visibleRows(
+      plan,
+      { ...exclusions, excludedTypes: [...exclusions.excludedTypes, "Bug"] },
+      new Set(),
+    ).map((r) => r.node.item.id),
+  ).toEqual([801]);
+  expect(
+    visibleRows(
+      plan,
+      {
+        search: "",
+        excludedTypes: [],
+        excludedStates: [],
+        excludedAssignees: [],
+      },
+      new Set(),
+    ).flatMap((row) => row.members),
+  ).toHaveLength(4);
 });
 test("未割当の担当者もフィルターで選択できる", () => {
   const item = {
@@ -135,9 +246,21 @@ test("未割当の担当者もフィルターで選択できる", () => {
     [1, 3],
   );
   expect(
-    visibleRows(plan, { ...filters, assignees: [unassignedId] }, new Set()).map(
-      (r) => r.node.item.id,
-    ),
+    visibleRows(
+      plan,
+      {
+        ...filters,
+        excludedAssignees: [
+          "Aki",
+          "Ren",
+          "Mina",
+          "Kai",
+          "person-a",
+          "person-b",
+        ],
+      },
+      new Set(),
+    ).map((r) => r.node.item.id),
   ).toEqual([item.id]);
 });
 test("統合した親を一度展開すれば全メンバーの子を表示する", () => {
@@ -165,7 +288,7 @@ test("Epic選択時に祖先を含め、Featureを飛ばしてUSへつなぐ", (
   );
   const rows = visibleRows(
     plan,
-    { ...filters, types: ["Epic", "User Story", "Task"] },
+    { ...filters, excludedTypes: ["Feature", "Bug"] },
     new Set([900, 1, 2, 101, 104]),
   );
   expect(plan.roots.map((n) => n.item.id)).toEqual([900]);

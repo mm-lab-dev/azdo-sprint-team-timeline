@@ -5,7 +5,6 @@ import {
   validSprintCount,
   widgetRange,
 } from "./settings";
-
 test("現在のSprintを含めて先へN件、未来しかない場合・最後・空の範囲も扱う", () => {
   expect(widgetRange(sprints, 1, "2026-11-20")).toEqual([2, 2]);
   expect(widgetRange(sprints, 4, "2026-11-20")).toEqual([2, 5]);
@@ -16,16 +15,19 @@ test("現在のSprintを含めて先へN件、未来しかない場合・最後�
 });
 test.each([0, 13, -1, 1.5, NaN, Infinity])(
   "無効なSprint件数を拒否: %s",
-  (count) => {
-    expect(validSprintCount(count)).toBe(false);
-  },
+  (count) => expect(validSprintCount(count)).toBe(false),
 );
-test("表示設定を復元し、全解除・全選択・未取得の選択肢を保持する", () => {
+test("除外設定を復元し、範囲外の除外候補を保持する", () => {
   const settings = {
     ...defaultWidgetOptions(),
     teamId: "team",
-    filters: { search: "demo", types: [], states: [], assignees: ["person-a"] },
-    assigneeNames: { "person-a": "Aki", "person-b": "Not selected" },
+    filters: {
+      search: "demo",
+      excludedTypes: [],
+      excludedStates: ["Closed"],
+      excludedAssignees: ["person-a"],
+    },
+    assigneeNames: { "person-a": "Aki", "person-b": "Not excluded" },
   };
   expect(parseWidgetOptions(JSON.stringify(settings))).toEqual({
     ...settings,
@@ -42,13 +44,19 @@ test.each([
   "bad json",
   "null",
   "[]",
-  '{"version":2}',
+  '{"version":3}',
+  JSON.stringify({ ...defaultWidgetOptions(), teamId: "team", version: 1 }),
   JSON.stringify({ ...defaultWidgetOptions(), teamId: "team", sprintCount: 0 }),
   JSON.stringify({
     ...defaultWidgetOptions(),
     teamId: "team",
-    filters: { search: "", types: ["Other"], states: null, assignees: null },
+    filters: {
+      search: "",
+      excludedTypes: ["Other"],
+      excludedStates: [],
+      excludedAssignees: [],
+    },
   }),
-])("未設定・破損・非対応の設定は未設定として扱う: %s", (data) => {
-  expect(parseWidgetOptions(data)).toBeNull();
-});
+])("旧形式・破損・非対応の設定は保存し直す: %s", (data) =>
+  expect(parseWidgetOptions(data)).toBeNull(),
+);

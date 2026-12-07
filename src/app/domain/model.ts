@@ -80,9 +80,9 @@ export interface TeamSettings {
 }
 export interface Filters {
   search: string;
-  types: WorkItemType[];
-  states: string[] | null;
-  assignees: string[] | null;
+  excludedTypes: WorkItemType[];
+  excludedStates: string[];
+  excludedAssignees: string[];
 }
 export interface Row {
   key: string;

@@ -11,9 +11,9 @@ import {
 import { Filters, GraphResult, Item, Plan, PlanNode } from "./model";
 const filters: Filters = {
   search: "",
-  types: ["Feature", "User Story", "Task"],
-  states: null,
-  assignees: null,
+  excludedTypes: ["Epic", "Bug"],
+  excludedStates: [],
+  excludedAssignees: [],
 };
 function graph(start = 1, end = 3): GraphResult {
   return {
@@ -84,7 +84,7 @@ describe("受け入れ条件: Sprint期間集約", () => {
     expect(find(plan, 502).taskSprints).toEqual([]);
     const rows = visibleRows(
       plan,
-      { ...filters, types: ["Feature", "Task"] },
+      { ...filters, excludedTypes: ["Epic", "User Story", "Bug"] },
       new Set([1, 501]),
     );
     expect(rows.map((r) => [r.node.item.id, r.depth])).toEqual([
@@ -94,9 +94,14 @@ describe("受け入れ条件: Sprint期間集約", () => {
     ]);
     expect(find(plan, 1).interval).toEqual([1, 3]);
     expect(
-      visibleRows(plan, { ...filters, types: ["Bug"] }, new Set()).map(
-        (r) => r.node.item.id,
-      ),
+      visibleRows(
+        plan,
+        {
+          ...filters,
+          excludedTypes: ["Epic", "Feature", "User Story", "Task"],
+        },
+        new Set(),
+      ).map((r) => r.node.item.id),
     ).toEqual([501, 502]);
   });
   test("Featureより上のEpicを除外し、各Featureを警告なしのルートにする", () => {
@@ -179,14 +184,16 @@ describe("受け入れ条件: Sprint期間集約", () => {
     const before = JSON.stringify(p);
     const expanded = new Set(items.map((i) => i.id));
     expect(
-      visibleRows(p, { ...filters, types: ["User Story"] }, expanded).every(
-        (r) => r.node.item.type === "User Story",
-      ),
+      visibleRows(
+        p,
+        { ...filters, excludedTypes: ["Epic", "Feature", "Bug", "Task"] },
+        expanded,
+      ).every((r) => r.node.item.type === "User Story"),
     ).toBe(true);
     expect(
       visibleRows(
         p,
-        { ...filters, types: ["Feature", "User Story"] },
+        { ...filters, excludedTypes: ["Epic", "Bug", "Task"] },
         expanded,
       ).some((r) => r.node.item.type === "Task"),
     ).toBe(false);
@@ -198,7 +205,18 @@ describe("受け入れ条件: Sprint期間集約", () => {
     expect(
       visibleRows(
         p,
-        { ...filters, assignees: ["Ren"], states: ["Closed"] },
+        {
+          ...filters,
+          excludedAssignees: [
+            "Aki",
+            "Mina",
+            "Kai",
+            "person-a",
+            "person-b",
+            "__unassigned__",
+          ],
+          excludedStates: ["Active", "New"],
+        },
         new Set(),
       ).map((r) => r.node.item.id),
     ).toEqual([1, 102, 205]);

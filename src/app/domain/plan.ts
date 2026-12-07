@@ -254,11 +254,12 @@ export function visibleRows(
       (n.item.id + " " + n.item.title)
         .toLocaleLowerCase()
         .includes(filters.search.toLocaleLowerCase())) &&
-    (filters.states === null || filters.states.includes(n.item.state)) &&
-    (filters.assignees === null ||
-      filters.assignees.includes(assigneeOf(n.item).id));
+    !filters.excludedStates.includes(n.item.state) &&
+    !filters.excludedAssignees.includes(assigneeOf(n.item).id);
   const filtering =
-    !!filters.search || filters.states !== null || filters.assignees !== null;
+    !!filters.search ||
+    filters.excludedStates.length > 0 ||
+    filters.excludedAssignees.length > 0;
   const keep = new Set<number>();
   const visit = (n: PlanNode): boolean => {
     const child = n.children.map(visit).some(Boolean);
@@ -272,7 +273,11 @@ export function visibleRows(
   const project = (n: PlanNode): DisplayGroup[] => {
     if (!keep.has(n.item.id)) return [];
     const children = n.children.flatMap(project);
-    if (!filters.types.includes(n.item.type as WorkItemType)) return children;
+    if (
+      !workItemTypes.includes(n.item.type as WorkItemType) ||
+      filters.excludedTypes.includes(n.item.type as WorkItemType)
+    )
+      return children;
     const key = JSON.stringify([
       n.item.project,
       n.item.type,

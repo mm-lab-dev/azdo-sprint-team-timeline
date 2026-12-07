@@ -52,7 +52,7 @@ export function registerDashboard(app: App) {
             app.dashboardValid()
               ? WidgetConfigurationSave.Valid({
                   data: JSON.stringify(app.dashboardOptions()),
-                  version: { major: 1, minor: 0, patch: 0 },
+                  version: { major: 2, minor: 0, patch: 0 },
                 })
               : WidgetConfigurationSave.Invalid(),
         }

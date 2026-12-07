@@ -141,37 +141,75 @@ test("全解除を復元でき、全選択で戻した状態も記録する", as
   await expect(page.getByRole("table")).toBeVisible();
 });
 
-test("範囲内にいなくなった状態と担当者も選択したまま保持する", async ({
+test("範囲内にいなくなった状態と担当者も除外したまま保持する", async ({
   page,
 }) => {
   await page.goto("/");
   await ready(page);
-  await selectFilter(page, 0, ["Closed"]);
+  await selectFilter(page, 0, ["Active"]);
   await page.getByLabel("開始 Sprint", { exact: true }).selectOption("1");
   await page.getByLabel("終了 Sprint", { exact: true }).selectOption("1");
-  await expect(
-    page.getByText("表示対象がありません。", { exact: false }),
-  ).toBeVisible();
+  await expect(page.locator('[data-item-id="201"]')).toBeVisible();
   const states = page.locator("details.multi-filter").first();
   await states.locator("summary").click();
   await expect(
     states.getByRole("checkbox", { name: "状態 Closed", exact: true }),
-  ).toBeChecked();
+  ).not.toBeChecked();
   await states.locator("summary").click();
   await page.getByLabel("終了 Sprint", { exact: true }).selectOption("3");
   await selectFilter(page, 0, null);
-  await selectFilter(page, 1, ["Mina"]);
+  await selectFilter(page, 1, ["Aki", "Ren"]);
   await page.getByLabel("終了 Sprint", { exact: true }).selectOption("1");
   const owners = page.locator("details.multi-filter").nth(1);
   await owners.locator("summary").click();
   await expect(
     owners.getByRole("checkbox", { name: "担当者 Mina", exact: true }),
-  ).toBeChecked();
+  ).not.toBeChecked();
   await owners.locator("summary").click();
   await page.reload();
   await ready(page);
-  await expect(owners.locator("summary")).toContainText("1件選択");
-  await expect(page.locator('[data-item-id="302"]')).toBeVisible();
+  await expect(owners.locator("summary")).toContainText("2件選択");
+  await expect(page.locator('[data-item-id="302"]')).toHaveCount(0);
+});
+
+test("後のSprint範囲で初めて見つかる状態・担当者は既定で表示する", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByLabel("開始 Sprint", { exact: true }).selectOption("1");
+  await page.getByLabel("終了 Sprint", { exact: true }).selectOption("1");
+  const states = page.locator("details.multi-filter").first();
+  await states.locator("summary").click();
+  await states
+    .getByRole("checkbox", { name: "状態 Active", exact: true })
+    .uncheck();
+  await states.locator("summary").click();
+  await page.getByLabel("終了 Sprint", { exact: true }).selectOption("3");
+  await expect(page.locator('[data-item-id="205"]')).toBeVisible();
+  await states.locator("summary").click();
+  await expect(
+    states.getByRole("checkbox", { name: "状態 Closed", exact: true }),
+  ).toBeChecked();
+  await states.locator("summary").click();
+  await page.reload();
+  await ready(page);
+  await expect(page.locator('[data-item-id="205"]')).toBeVisible();
+  await selectFilter(page, 0, null);
+  await page.getByLabel("開始 Sprint", { exact: true }).selectOption("1");
+  await page.getByLabel("終了 Sprint", { exact: true }).selectOption("1");
+  const people = page.locator("details.multi-filter").nth(1);
+  await people.locator("summary").click();
+  await people
+    .getByRole("checkbox", { name: "担当者 Aki", exact: true })
+    .uncheck();
+  await people.locator("summary").click();
+  await page.getByLabel("終了 Sprint", { exact: true }).selectOption("3");
+  await expect(page.locator('[data-item-id="206"]')).toBeVisible();
+  await people.locator("summary").click();
+  await expect(
+    people.getByRole("checkbox", { name: "担当者 Mina", exact: true }),
+  ).toBeChecked();
 });
 
 test("ストレージ無効でも操作でき、同じタブのTeam切替では記憶する", async ({

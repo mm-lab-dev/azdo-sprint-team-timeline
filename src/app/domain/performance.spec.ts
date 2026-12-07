@@ -16,9 +16,9 @@ test("10Sprint / 1000行の集約・可視行変換を実測", () => {
       p,
       {
         search: "",
-        types: ["Feature", "User Story", "Task"],
-        states: null,
-        assignees: null,
+        excludedTypes: ["Epic", "Bug"],
+        excludedStates: [],
+        excludedAssignees: [],
       },
       expanded,
     );

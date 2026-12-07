@@ -104,7 +104,7 @@
             ><input
               type="checkbox"
               [attr.aria-label]="t('typeLabel', {type: option.label})"
-              [checked]="filters().types.includes(option.type)"
+              [checked]="!filters().excludedTypes.includes(option.type)"
               [disabled]="loading()"
               (change)="toggleType(option.type)"
             /><span
@@ -133,14 +133,14 @@
       /></label>
       <details class="multi-filter" [open]="isConfiguration">
         <summary>
-          {{ t('state') }} <span>{{ filterCaption('states') }}</span>
+          {{ t('state') }} <span>{{ filterCaption('excludedStates') }}</span>
         </summary>
         <fieldset [attr.aria-label]="t('stateFilter')">
           <legend class="sr-only">{{ t('state') }}</legend>
           <div class="filter-actions">
-            <button (click)="updateFilter('states', null)">
+            <button (click)="updateFilter('excludedStates', [])">
               {{ t('selectAll') }}</button
-            ><button (click)="updateFilter('states', [])">
+            ><button (click)="clearFilter('excludedStates')">
               {{ t('clearAll') }}
             </button>
           </div>
@@ -148,22 +148,23 @@
             ><input
               type="checkbox"
               [attr.aria-label]="t('stateLabel', {state})"
-              [checked]="checked('states', state)"
-              (change)="toggleFilter('states', state)"
+              [checked]="checked('excludedStates', state)"
+              (change)="toggleFilter('excludedStates', state)"
             />{{ state }}</label
           >}
         </fieldset>
       </details>
       <details class="multi-filter" [open]="isConfiguration">
         <summary>
-          {{ t('assignee') }} <span>{{ filterCaption('assignees') }}</span>
+          {{ t('assignee') }}
+          <span>{{ filterCaption('excludedAssignees') }}</span>
         </summary>
         <fieldset [attr.aria-label]="t('assigneeFilter')">
           <legend class="sr-only">{{ t('assignee') }}</legend>
           <div class="filter-actions">
-            <button (click)="updateFilter('assignees', null)">
+            <button (click)="updateFilter('excludedAssignees', [])">
               {{ t('selectAll') }}</button
-            ><button (click)="updateFilter('assignees', [])">
+            ><button (click)="clearFilter('excludedAssignees')">
               {{ t('clearAll') }}
             </button>
           </div>
@@ -171,8 +172,8 @@
             ><input
               type="checkbox"
               [attr.aria-label]="t('assigneeLabel', {name: person.name})"
-              [checked]="checked('assignees', person.id)"
-              (change)="toggleFilter('assignees', person.id)"
+              [checked]="checked('excludedAssignees', person.id)"
+              (change)="toggleFilter('excludedAssignees', person.id)"
             /><app-assignee-avatar [person]="person" aria-hidden="true" />{{
             person.name }}</label
           >}

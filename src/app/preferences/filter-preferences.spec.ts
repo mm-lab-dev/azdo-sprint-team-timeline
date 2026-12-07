@@ -6,7 +6,6 @@ import {
   filterStorageKey,
   parseFilters,
 } from "./filter-preferences";
-
 const scope = { hostId: "host", projectId: "project", userId: "user" };
 function storage() {
   const values = new Map<string, string>();
@@ -22,12 +21,11 @@ function storage() {
 }
 const filters: Filters = {
   search: "not saved",
-  types: ["Epic", "Bug", "Task"],
-  states: ["Closed"],
-  assignees: ["person-a", unassignedId],
+  excludedTypes: ["Epic"],
+  excludedStates: ["Closed"],
+  excludedAssignees: ["person-a", unassignedId],
 };
-
-test("再起動後に選択を復元し、選択した担当者名だけ保存する", () => {
+test("除外項目だけを保存し、担当者名は除外したIDに限る", () => {
   const data = storage();
   new FilterPreferences(scope, () => data.api).save("team", filters, [
     {
@@ -39,34 +37,38 @@ test("再起動後に選択を復元し、選択した担当者名だけ保存�
     { id: unassignedId, name: "Unassigned" },
   ]);
   expect(new FilterPreferences(scope, () => data.api).read("team")).toEqual({
-    types: filters.types,
-    states: filters.states,
-    assignees: filters.assignees,
+    excludedTypes: ["Epic"],
+    excludedStates: ["Closed"],
+    excludedAssignees: ["person-a", unassignedId],
     assigneeNames: { "person-a": "Aki" },
   });
   const raw = data.values.get(filterStorageKey(scope, "team"))!;
+  expect(JSON.parse(raw).version).toBe(2);
   expect(raw).not.toMatch(/not saved|avatar|Other person|Unassigned/);
 });
-
-test("全選択nullと全解除[]を区別して復元する", () => {
-  const data = storage();
-  const preferences = new FilterPreferences(scope, () => data.api);
-  preferences.save("all", { search: "", ...defaultFilters() }, []);
+test("空の除外リストは全表示、保存した除外値は再起動後も復元する", () => {
+  const data = storage(),
+    preferences = new FilterPreferences(scope, () => data.api);
   preferences.save(
-    "none",
-    { search: "", types: [], states: [], assignees: [] },
+    "all",
+    {
+      search: "",
+      excludedTypes: [],
+      excludedStates: [],
+      excludedAssignees: [],
+    },
     [],
   );
+  preferences.save("none", filters, []);
   const restored = new FilterPreferences(scope, () => data.api);
-  expect(restored.read("all")).toEqual(defaultFilters());
-  expect(restored.read("none")).toEqual({
-    types: [],
-    states: [],
-    assignees: [],
+  expect(restored.read("all")).toEqual({
+    excludedTypes: [],
+    excludedStates: [],
+    excludedAssignees: [],
     assigneeNames: {},
   });
+  expect(restored.read("none").excludedStates).toEqual(["Closed"]);
 });
-
 test("組織・プロジェクト・利用者・Teamの設定が混ざらない", () => {
   const data = storage();
   new FilterPreferences(scope, () => data.api).save("team", filters, []);
@@ -74,64 +76,70 @@ test("組織・プロジェクト・利用者・Teamの設定が混ざらない"
     { ...scope, hostId: "other" },
     { ...scope, projectId: "other" },
     { ...scope, userId: "other" },
-  ]) {
+  ])
     expect(
       new FilterPreferences(separate, () => data.api).read("team"),
     ).toEqual(defaultFilters());
-  }
   expect(
     new FilterPreferences(scope, () => data.api).read("other-team"),
   ).toEqual(defaultFilters());
 });
-
-test.each([null, "{broken", "[]", "null", '{"version":9,"types":[]}'])(
-  "保存値が不正でも初期値へ戻る: %s",
-  (raw) => {
-    expect(parseFilters(raw)).toEqual(defaultFilters());
-  },
-);
-
-test("不正フィールドだけ初期化し、重複・不要な担当者名を除く", () => {
+test.each([
+  null,
+  "{broken",
+  "[]",
+  "null",
+  '{"version":9}',
+  JSON.stringify({
+    version: 1,
+    types: ["Task"],
+    states: ["Active"],
+    assignees: ["a"],
+  }),
+  JSON.stringify({
+    version: 2,
+    excludedTypes: ["Future type"],
+    excludedStates: [],
+    excludedAssignees: [],
+  }),
+  JSON.stringify({
+    version: 2,
+    excludedTypes: [],
+    excludedStates: null,
+    excludedAssignees: [],
+  }),
+])("旧形式・不正な設定を既定値へ戻す: %s", (raw) => {
+  expect(parseFilters(raw)).toEqual(defaultFilters());
+});
+test("除外値の重複と無関係な担当者名を除く", () => {
   expect(
     parseFilters(
       JSON.stringify({
-        version: 1,
-        types: ["Future type"],
-        states: ["Closed", "Closed"],
-        assignees: ["person-a"],
+        version: 2,
+        ...filters,
+        excludedStates: ["Closed", "Closed"],
         assigneeNames: {
           "person-a": "Aki",
           "person-b": "Other",
-          [unassignedId]: "未割当",
+          [unassignedId]: "Unassigned",
         },
       }),
     ),
   ).toEqual({
-    types: defaultFilters().types,
-    states: ["Closed"],
-    assignees: ["person-a"],
+    excludedTypes: ["Epic"],
+    excludedStates: ["Closed"],
+    excludedAssignees: ["person-a", unassignedId],
     assigneeNames: { "person-a": "Aki" },
   });
-  expect(
-    parseFilters(
-      JSON.stringify({
-        version: 1,
-        types: null,
-        states: [3],
-        assignees: "bad",
-      }),
-    ),
-  ).toEqual(defaultFilters());
 });
-
-test("ストレージ拒否・容量超過でも同じタブのTeam間で選択を維持する", () => {
+test("ストレージ拒否・容量超過でも同じタブのTeam間で除外設定を維持する", () => {
   const preferences = new FilterPreferences(scope, () => {
     throw new Error("Blocked");
   });
   expect(preferences.read("team")).toEqual(defaultFilters());
   expect(() => preferences.save("team", filters, [])).not.toThrow();
-  expect(preferences.read("other-team")).toEqual(defaultFilters());
-  expect(preferences.read("team").states).toEqual(["Closed"]);
+  expect(preferences.read("other")).toEqual(defaultFilters());
+  expect(preferences.read("team").excludedStates).toEqual(["Closed"]);
   const quota = new FilterPreferences(scope, () => ({
     getItem: () => null,
     setItem: () => {
@@ -139,5 +147,5 @@ test("ストレージ拒否・容量超過でも同じタブのTeam間で選択�
     },
   }));
   expect(() => quota.save("team", filters, [])).not.toThrow();
-  expect(quota.read("team").types).toEqual(filters.types);
+  expect(quota.read("team").excludedTypes).toEqual(["Epic"]);
 });

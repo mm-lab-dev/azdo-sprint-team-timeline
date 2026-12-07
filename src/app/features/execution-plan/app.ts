@@ -144,7 +144,9 @@ export class App {
     type,
     label: type === "User Story" ? "US" : type,
   }));
-  readonly includeEpics = computed(() => this.filters().types.includes("Epic"));
+  readonly includeEpics = computed(
+    () => !this.filters().excludedTypes.includes("Epic"),
+  );
   readonly itemChoices = signal<PlanNode[]>([]);
   readonly itemDialog = viewChild<ElementRef<HTMLDialogElement>>("itemDialog");
   readonly expanded = signal<Set<number>>(new Set());
@@ -187,7 +189,7 @@ export class App {
     [
       ...new Set([
         ...this.plannedItems().map((i) => i.state),
-        ...(this.filters().states ?? []),
+        ...this.filters().excludedStates,
       ]),
     ].sort(),
   );
@@ -198,7 +200,7 @@ export class App {
         return [person.id, person] as const;
       }),
     );
-    for (const id of this.filters().assignees ?? []) {
+    for (const id of this.filters().excludedAssignees) {
       if (!people.has(id))
         people.set(id, {
           id,
@@ -218,8 +220,8 @@ export class App {
     () =>
       !!(
         this.filters().search ||
-        this.filters().states !== null ||
-        this.filters().assignees !== null
+        this.filters().excludedStates.length > 0 ||
+        this.filters().excludedAssignees.length > 0
       ),
   );
   constructor() {
@@ -273,7 +275,7 @@ export class App {
   }
   dashboardOptions(): WidgetOptions {
     return {
-      version: 1,
+      version: 2,
       teamId: this.teamId(),
       sprintCount: this.sprintCount(),
       expandAll: this.dashboardExpandAll(),
@@ -282,7 +284,8 @@ export class App {
         this.assignees()
           .filter(
             (p) =>
-              p.id !== unassignedId && this.filters().assignees?.includes(p.id),
+              p.id !== unassignedId &&
+              this.filters().excludedAssignees.includes(p.id),
           )
           .map((p) => [p.id, p.name]),
       ),
@@ -343,7 +346,11 @@ export class App {
   async changeTeam(id: string) {
     const version = ++this.generation;
     if (this.isConfiguration && this.teamId() && id !== this.teamId()) {
-      this.filters.update((f) => ({ ...f, states: null, assignees: null }));
+      this.filters.update((f) => ({
+        ...f,
+        excludedStates: [],
+        excludedAssignees: [],
+      }));
       this.savedAssigneeNames.set({});
     }
     if (this.viewMode === "hub" && id !== this.preferenceTeam) {
@@ -351,9 +358,9 @@ export class App {
       this.savedAssigneeNames.set(saved.assigneeNames);
       this.filters.update((f) => ({
         ...f,
-        types: saved.types,
-        states: saved.states,
-        assignees: saved.assignees,
+        excludedTypes: saved.excludedTypes,
+        excludedStates: saved.excludedStates,
+        excludedAssignees: saved.excludedAssignees,
       }));
       this.preferenceTeam = id;
     }
@@ -456,25 +463,23 @@ export class App {
   toggleType(type: WorkItemType) {
     this.filters.update((f) => ({
       ...f,
-      types: f.types.includes(type)
-        ? f.types.filter((t) => t !== type)
-        : [...f.types, type],
+      excludedTypes: f.excludedTypes.includes(type)
+        ? f.excludedTypes.filter((t) => t !== type)
+        : [...f.excludedTypes, type],
     }));
     this.saveFilters();
     if (type === "Epic" && this.includeEpics()) void this.refresh();
   }
-  checked(key: "states" | "assignees", value: string) {
-    return this.filters()[key] === null || this.filters()[key]!.includes(value);
+  checked(key: "excludedStates" | "excludedAssignees", value: string) {
+    return !this.filters()[key].includes(value);
   }
-  toggleFilter(key: "states" | "assignees", value: string) {
-    const available =
-      key === "states" ? this.states() : this.assignees().map((a) => a.id);
+  toggleFilter(key: "excludedStates" | "excludedAssignees", value: string) {
     this.filters.update((f) => {
-      const current = f[key] ?? available;
+      const current = f[key];
       const next = current.includes(value)
         ? current.filter((v) => v !== value)
         : [...current, value];
-      return { ...f, [key]: next.length === available.length ? null : next };
+      return { ...f, [key]: next };
     });
     this.saveFilters();
   }
@@ -486,7 +491,7 @@ export class App {
             .filter(
               (p) =>
                 p.id !== unassignedId &&
-                this.filters().assignees?.includes(p.id),
+                this.filters().excludedAssignees.includes(p.id),
             )
             .map((p) => [p.id, p.name]),
         ),
@@ -502,12 +507,27 @@ export class App {
     );
     this.savedAssigneeNames.set(saved.assigneeNames);
   }
-  filterCaption(key: "states" | "assignees") {
-    const selected = this.filters()[key];
-    return selected === null
+  clearFilter(key: "excludedStates" | "excludedAssignees") {
+    this.updateFilter(
+      key,
+      key === "excludedStates"
+        ? this.states()
+        : this.assignees().map((a) => a.id),
+    );
+  }
+  filterCaption(key: "excludedStates" | "excludedAssignees") {
+    const excluded = this.filters()[key];
+    const available =
+      key === "excludedStates"
+        ? this.states()
+        : this.assignees().map((a) => a.id);
+    const selected = available.filter(
+      (value) => !excluded.includes(value),
+    ).length;
+    return excluded.length === 0
       ? this.t("all")
-      : selected.length
-        ? this.t("selected", { count: selected.length })
+      : selected
+        ? this.t("selected", { count: selected })
         : this.t("noneSelected");
   }
   isExpanded(row: Row) {

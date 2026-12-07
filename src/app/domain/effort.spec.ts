@@ -69,7 +69,12 @@ test("USは子孫Taskの工数をSprintごとに合算し、US自身や他Sprint
   expect(completionPercent(barEffort([node], 3))).toBe(0);
   const rows = visibleRows(
     plan,
-    { search: "", types: ["User Story"], states: null, assignees: null },
+    {
+      search: "",
+      excludedTypes: ["Epic", "Feature", "Bug", "Task"],
+      excludedStates: [],
+      excludedAssignees: [],
+    },
     new Set(),
   );
   expect(rows).toHaveLength(1);
@@ -80,7 +85,12 @@ test("USは子孫Taskの工数をSprintごとに合算し、US自身や他Sprint
   ]);
   visibleRows(
     plan,
-    { search: "", types: ["User Story"], states: ["Closed"], assignees: null },
+    {
+      search: "",
+      excludedTypes: ["Epic", "Feature", "Bug", "Task"],
+      excludedStates: ["Active", "New"],
+      excludedAssignees: [],
+    },
     new Set(),
   );
   expect([...node.taskEffortBySprint]).toEqual(before);
@@ -206,7 +216,12 @@ test("表示種類・状態フィルター・行統合は元の期間と親の�
   const before = JSON.stringify(plan);
   visibleRows(
     plan,
-    { search: "", types: ["Task"], states: ["Closed"], assignees: null },
+    {
+      search: "",
+      excludedTypes: ["Epic", "Feature", "User Story", "Bug"],
+      excludedStates: ["Active", "New"],
+      excludedAssignees: [],
+    },
     new Set(),
   );
   expect(completionPercent(plan.roots[0].effort)).toBe(87.5);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5
+
+- Store excluded types, states and assignees in both the Hub and dashboard. Newly retrieved candidates are included automatically unless explicitly excluded.
+- Reset the old inclusion-based filter format. Hub filters use fresh defaults; existing dashboard widgets must be configured and saved again.
+
 ## 0.4.4
 
 - Rename the display name to Sprint Team Timeline and align repository links, build paths and listing images with `azdo-sprint-team-timeline`. Preserve the existing extension/contribution IDs and browser-preference keys for upgrades.

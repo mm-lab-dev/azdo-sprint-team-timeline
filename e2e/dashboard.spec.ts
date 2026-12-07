@@ -27,7 +27,7 @@ test("縦スクロール境界でもウィジェットの縮尺が振動しな�
       teamId: "alpha",
       filters: {
         ...defaultWidgetOptions().filters,
-        types: ["Epic", "Feature", "User Story", "Bug", "Task"],
+        excludedTypes: [] as WidgetOptions["filters"]["excludedTypes"],
       },
     }),
   ]);
@@ -108,13 +108,7 @@ test("3×3を含むウィジェット幅にチャートを縮小し、縦スク�
     sprintCount: 4,
     filters: {
       ...defaultWidgetOptions().filters,
-      types: [
-        "Epic",
-        "Feature",
-        "User Story",
-        "Bug",
-        "Task",
-      ] as WidgetOptions["filters"]["types"],
+      excludedTypes: [] as WidgetOptions["filters"]["excludedTypes"],
     },
   };
   await host.invoke("load", [
@@ -244,6 +238,7 @@ async function openHost(
   configuration = false,
   forbidden = false,
   delayBeta = false,
+  data = { items },
 ) {
   const batches: number[][] = [];
   const queries: string[] = [];
@@ -299,7 +294,7 @@ async function openHost(
         : "Demo\\Platform";
       return route.fulfill({
         json: {
-          workItems: items
+          workItems: data.items
             .filter(
               (i) =>
                 i.id !== 106 &&
@@ -316,7 +311,7 @@ async function openHost(
       batches.push(ids);
       return route.fulfill({
         json: {
-          value: items
+          value: data.items
             .filter((i) => ids.includes(i.id))
             .map((i) => ({
               id: i.id,
@@ -491,6 +486,89 @@ async function openHost(
   };
 }
 
+test("保存後に見つかる状態・担当者・種類は表示し、除外した値はreload後も隠す", async ({
+  page,
+}) => {
+  const data = { items: [...items] };
+  const config = await openHost(page, true, false, false, data);
+  const options: WidgetOptions = {
+    ...defaultWidgetOptions(),
+    teamId: "alpha",
+    sprintCount: 2,
+    filters: {
+      search: "",
+      excludedTypes: ["Epic", "Feature"],
+      excludedStates: ["Closed"],
+      excludedAssignees: ["person-Aki"],
+    },
+  };
+  await config.invoke("load", [
+    settings(options),
+    { notify: { __proxyFunctionId: 4 } },
+  ]);
+  const saved = JSON.parse(
+    (await config.invoke("onSave")).result!.customSettings!.data,
+  ) as WidgetOptions;
+  expect(saved.version).toBe(2);
+  expect(saved.filters.excludedStates).toEqual(["Closed"]);
+  expect(saved.filters.excludedAssignees).toEqual(["person-Aki"]);
+  const base = items.find((i) => i.id === 202)!;
+  data.items.push(
+    {
+      ...base,
+      id: 808,
+      parentId: undefined,
+      title: "New state and person",
+      state: "Review",
+      assignedTo: "Zoe",
+    },
+    {
+      ...base,
+      id: 809,
+      parentId: undefined,
+      type: "Bug",
+      title: "New type",
+      state: "Review",
+      assignedTo: "Zoe",
+    },
+    {
+      ...base,
+      id: 810,
+      parentId: undefined,
+      title: "Excluded state",
+      state: "Closed",
+      assignedTo: "Zoe",
+    },
+    {
+      ...base,
+      id: 811,
+      parentId: undefined,
+      title: "Excluded person",
+      state: "Review",
+      assignedTo: "Aki",
+    },
+  );
+  const viewer = await openHost(page, false, false, false, data);
+  await viewer.invoke("load", [settings(saved)]);
+  await expect(viewer.app.locator('[data-item-id="808"]')).toBeVisible();
+  await expect(viewer.app.locator('[data-item-id="809"]')).toBeVisible();
+  await expect(
+    viewer.app.locator('[data-item-id="810"],[data-item-id="811"]'),
+  ).toHaveCount(0);
+  data.items = data.items.map((item) =>
+    item.id === 808 ? { ...item, state: "Closed" } : item,
+  );
+  await viewer.invoke("reload", [settings(saved)]);
+  await expect(viewer.app.locator('[data-item-id="808"]')).toHaveCount(0);
+  data.items = data.items.map((item) =>
+    item.id === 808
+      ? { ...item, state: "Testing", assignedTo: "Another new person" }
+      : item,
+  );
+  await viewer.invoke("reload", [settings(saved)]);
+  await expect(viewer.app.locator('[data-item-id="808"]')).toBeVisible();
+});
+
 test("実SDKのウィジェットload/reloadでチャートだけ表示し、現在からN Sprintを取得する", async ({
   page,
 }) => {
@@ -501,7 +579,11 @@ test("実SDKのウィジェットload/reloadでチャートだけ表示し、現
     sprintCount: 2,
     filters: {
       ...defaultWidgetOptions().filters,
-      types: ["Epic", "User Story"] as WidgetOptions["filters"]["types"],
+      excludedTypes: [
+        "Feature",
+        "Bug",
+        "Task",
+      ] as WidgetOptions["filters"]["excludedTypes"],
     },
   };
   expect(
@@ -546,7 +628,16 @@ test("実SDKのウィジェットload/reloadでチャートだけ表示し、現
         settings({
           ...config,
           sprintCount: 1,
-          filters: { ...config.filters, types: [] },
+          filters: {
+            ...config.filters,
+            excludedTypes: [
+              "Epic",
+              "Feature",
+              "User Story",
+              "Bug",
+              "Task",
+            ] as WidgetOptions["filters"]["excludedTypes"],
+          },
         }),
       ])
     ).result?.statusType,
@@ -561,8 +652,8 @@ test("設定パネルの保存と変更通知をホストへ返し、Hubのブ�
 }) => {
   await page.addInitScript(() =>
     localStorage.setItem(
-      'azdo-sprint-timeline.filters.v1:["host-id","project-id","user-id","alpha"]',
-      '{"version":1,"types":[],"states":[],"assignees":[]}',
+      'azdo-sprint-timeline.filters.v2:["host-id","project-id","user-id","alpha"]',
+      '{"version":2,"excludedTypes":["Feature"],"excludedStates":[],"excludedAssignees":[]}',
     ),
   );
   const host = await openHost(page, true);
@@ -593,8 +684,8 @@ test("設定パネルの保存と変更通知をホストへ返し、Hubのブ�
   const value = JSON.parse(saved.result!.customSettings!.data) as WidgetOptions;
   expect(value.teamId).toBe("alpha");
   expect(value.sprintCount).toBe(2);
-  expect(value.filters.types).toContain("Epic");
-  expect(value.filters.states).toEqual(["Active"]);
+  expect(value.filters.excludedTypes).not.toContain("Epic");
+  expect(value.filters.excludedStates).toEqual(["Closed"]);
   await expect
     .poll(() =>
       page.evaluate(() => (window as TestHost).dashboardEvents.length),
@@ -610,11 +701,11 @@ test("設定パネルの保存と変更通知をホストへ返し、Hubのブ�
       () =>
         JSON.parse(
           localStorage.getItem(
-            'azdo-sprint-timeline.filters.v1:["host-id","project-id","user-id","alpha"]',
+            'azdo-sprint-timeline.filters.v2:["host-id","project-id","user-id","alpha"]',
           )!,
-        ).types,
+        ).excludedTypes,
     ),
-  ).toEqual([]);
+  ).toEqual(["Feature"]);
   await host.app.getByLabel("表示するSprint数", { exact: true }).fill("0");
   await expect(host.app.getByRole("alert")).toContainText("1〜12");
   expect((await host.invoke("onSave")).error?.isValid).toBe(false);
@@ -626,24 +717,24 @@ test("設定パネルの保存と変更通知をホストへ返し、Hubのブ�
     name: "担当者フィルター",
     exact: true,
   });
-  await people.getByRole("button", { name: "全解除", exact: true }).click();
+  await people.getByRole("button", { name: "全選択", exact: true }).click();
   const mina = people.getByRole("checkbox", {
     name: "担当者 Mina",
     exact: true,
   });
-  await expect(mina).not.toBeChecked();
-  await mina.check();
   await expect(mina).toBeChecked();
+  await mina.uncheck();
+  await expect(mina).not.toBeChecked();
   await page.clock.setFixedTime(new Date("2026-11-06T12:00:00Z"));
   await host.app.getByLabel("表示するSprint数", { exact: true }).fill("1");
   await expect(
     host.app.getByRole("button", { name: "更新", exact: true }),
   ).toBeEnabled();
-  await expect(mina).toBeChecked();
+  await expect(mina).not.toBeChecked();
   const outside = JSON.parse(
     (await host.invoke("onSave")).result!.customSettings!.data,
   ) as WidgetOptions;
-  expect(outside.filters.assignees).toEqual(["person-Mina"]);
+  expect(outside.filters.excludedAssignees).toEqual(["person-Mina"]);
   expect(outside.assigneeNames).toEqual({ "person-Mina": "Mina" });
   const viewer = await openHost(page);
   expect(

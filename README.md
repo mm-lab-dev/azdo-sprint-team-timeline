@@ -19,7 +19,7 @@ In **Overview → Dashboards**, choose **Edit → Add a widget → Sprint Team T
 ## Explore your plan
 
 - Choose any combination of **Epic / Feature / US / Bug / Task**. Hidden levels are skipped in the tree; their work still contributes to parent periods.
-- Search by ID or title, and select multiple states or assignees with the checkbox filters.
+- Search by ID or title, and select types, states or assignees with the checkbox filters. Only unchecked candidates are excluded; newly retrieved candidates are included automatically. Clear all applies to the currently known candidates.
 - Items of the same type, with the same actual parent and exactly the same title, share a row. Select the row or bar to choose an original Work Item and open its Azure DevOps form.
 - Bars show avatars for assigned people. Task completion is **(Original Estimate − Remaining Work) / Original Estimate × 100**. Story bars aggregate descendant Task progress **per Sprint**. Without usable estimates, no percentage is shown. Epic, Feature, and Bug progress stays hidden. Values below 0% or above 100% are preserved; an asterisk marks a partial estimate.
 
@@ -39,7 +39,9 @@ The plan covers the selected team's Areas and Sprint range. Tasks outside that r
 
 Supports **Azure DevOps Services**, one project and team at a time, and the standard **Agile** Epic → Feature → User Story / Bug → Task hierarchy. Scrum, Basic, and custom work item types are not supported.
 
-The extension requests read-only Work Item and project access. It does not modify Work Items, require a PAT, cache Work Item contents or tokens, send work data to an external backend, or collect telemetry. Hub language and filter preferences are stored in your browser. Dashboard display settings are saved with each widget in Azure DevOps. Filter settings include the IDs and display names of selected assignees.
+The extension requests read-only Work Item and project access. It does not modify Work Items, require a PAT, cache Work Item contents or tokens, send work data to an external backend, or collect telemetry. Hub language and filter preferences are stored in your browser. Dashboard display settings are saved with each widget in Azure DevOps. Filter settings include the IDs and display names of excluded assignees.
+
+When upgrading to 0.4.5, the old filter format is reset. Choose your Hub filters again, and reopen each dashboard widget's configuration and save it.
 
 For help, [report an issue](https://github.com/mm-lab-dev/azdo-sprint-team-timeline/issues).
 

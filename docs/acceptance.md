@@ -1,6 +1,6 @@
 # 実装結果・受け入れ確認
 
-検証日: 2026-12-07。0.1.0の実組織インストール後にTeamが空になる報告を受け、ブラウザー標準fetchの呼び出し不具合をローカルで再現・修正。修正後、利用者から実組織でのTeam選択・タイムライン表示の成功報告あり。0.4.4の全項目の実組織スモークは未実施です。
+検証日: 2026-12-07。0.1.0の実組織インストール後にTeamが空になる報告を受け、ブラウザー標準fetchの呼び出し不具合をローカルで再現・修正。修正後、利用者から実組織でのTeam選択・タイムライン表示の成功報告あり。0.4.5の全項目の実組織スモークは未実施です。
 
 ## 自動検証
 
@@ -23,7 +23,7 @@
 
 US自身が未計画の場合も、子Taskだけから実行期間を算出する単体ケースを含めています。Taskを取得・集約するためにUS自身のIterationを起点条件に要求しません。
 
-実行コマンド: `npm test -- --coverage`（84件）、`npm run test:e2e`（47件）、`npm run lint`、`npm run format:check`、`npm run package:vsix`。最終実行結果は全て成功。Angular strictTemplates/TypeScript strictでビルドしています。
+実行コマンド: `npm test`（89件）、`npm run test:e2e`（49件）、`npm run lint`、`npm run format:check`、`npm run package:vsix`。最終実行結果は全て成功。Angular strictTemplates/TypeScript strictでビルドしています。
 
 REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）をHTTP層からrepositoryまで通すテストで検証しています。これは実組織への接続成功を示すものではありません。
 
@@ -33,7 +33,7 @@ REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）�
 - Chromiumの1000行全展開・検索: 各約0.5秒。DOMの仮想化は未導入。ハードウェア・ブラウザー・負荷により変動します。
 - 正確な測定値は`artifacts/performance-domain.json`と`artifacts/performance-ui.json`。
 - ライト/ダーク画面: `artifacts/mock-light.png`、`artifacts/mock-dark.png`。画像を目視確認。
-- VSIX: `artifacts/mm-lab.azdo-sprint-timeline-0.4.4.vsix`。Bug対応と画面刷新を含み、同梱画像はPNG。表示名はSprint Team Timeline、publisherは`mm-lab`、一般公開用`public:true`。配布先組織の指定なし。今回の作業ではMarketplaceへのアップロード・公開は行っていません。
+- VSIX: `artifacts/mm-lab.azdo-sprint-timeline-0.4.5.vsix`。Bug対応と画面刷新を含み、同梱画像はPNG。表示名はSprint Team Timeline、publisherは`mm-lab`、一般公開用`public:true`。配布先組織の指定なし。今回の作業ではMarketplaceへのアップロード・公開は行っていません。
 - VSIXには配布用dist、掲載用README・画像・関連文書、MITライセンス・第三者表記、拡張manifestを含めます。node_modules・テストコード・トークンは含めません。
 
 ## 残る検証と制限
@@ -53,7 +53,7 @@ REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）�
 
 - 日本語/英語の切替、SDKのculture優先、未対応言語の英語へのフォールバック、言語の保存、ストレージ拒否時の動作、既取得の警告とエラーの再翻訳を単体/E2Eで確認。
 - 表示種類・状態・担当者の保存と復元、全選択/全解除の区別、範囲外の選択肢の保持、Team別設定とSDKの組織・利用者による分離を確認。検索は永続化しない。
-- 担当者の保存は選択したIDと表示名だけ。Work Item本文や認証情報は保存しない。保存不可の場合も同じタブ内で設定を保持する。
+- 担当者の保存は除外したIDと表示名だけ。Work Item本文や認証情報は保存しない。保存不可の場合も同じタブ内で設定を保持する。
 
 ## 0.3.2の追加確認
 
@@ -78,3 +78,8 @@ REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）�
 
 - 縦スクロールバー用の領域を常時確保し、表示・非表示による横幅変更が縮尺へフィードバックしないよう修正。W3C CSS Overflowの[scrollbar-gutter仕様](https://www.w3.org/TR/css-overflow-3/#scrollbar-gutter-property)に従う。
 - 通常のスクロールバーを表示する実SDKのE2Eで修正前の振動を再現。高さ境界と近傍5サイズで縮尺・幅・スクロール有無が安定し、スクロールが必要な状態・不要な状態の両方で横幅を維持することを確認。実組織での再確認は未実施。
+
+## 0.4.5の追加確認
+
+- 種類・状態・担当者の除外リストをHubとダッシュボードで共用し、保存後やSprint範囲変更後に初めて見つかる候補を自動表示することを確認。明示した除外値は再読込後も非表示。
+- version 2へ一本化し、旧設定はリセットする。ダッシュボードは設定を保存し直す。状態・担当者の取得範囲外でも除外候補と表示名を保持する。
