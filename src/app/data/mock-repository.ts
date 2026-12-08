@@ -1,3 +1,4 @@
+import { agileTypes } from "../domain/backlogs";
 import { message } from "../i18n/messages";
 import { items, sprints, teams } from "../../../fixtures/mock";
 import { largeItems, largeSprints } from "../../../fixtures/large";
@@ -12,11 +13,13 @@ export class MockRepository implements PlanRepository {
   async settings(teamId: string): Promise<TeamSettings> {
     if (this.scenario === "large")
       return {
+        types: agileTypes,
         sprints: largeSprints,
         areas: [{ path: "Demo\\Platform", includeChildren: true }],
         warnings: [],
       };
     return {
+      types: agileTypes,
       sprints,
       areas: [
         {
@@ -225,7 +228,7 @@ export class MockRepository implements PlanRepository {
                 id: 900,
                 type: "Epic",
                 title: "表示範囲より上のEpic",
-                parentId: 999,
+                parentId: undefined,
               },
             ]
           : data,

@@ -28,17 +28,20 @@ export interface Item {
   assignedToAvatar?: string;
   remainingWork?: number;
   originalEstimate?: number;
+  role?: BacklogRole;
 }
-export const workItemTypes = [
-  "Epic",
-  "Feature",
-  "User Story",
-  "Bug",
-  "Task",
-] as const;
-export type WorkItemType = (typeof workItemTypes)[number];
+export type WorkItemType = string;
+export type BacklogRole = "portfolio" | "requirement" | "task" | "unsupported";
+export interface BacklogType {
+  name: string;
+  role: BacklogRole;
+  levelId: string;
+  levelName: string;
+  rank: number;
+  color: string;
+}
 export interface PlanOptions {
-  includeEpics?: boolean;
+  types?: readonly BacklogType[];
 }
 export interface Assignee {
   id: string;
@@ -77,6 +80,7 @@ export interface TeamSettings {
   sprints: Sprint[];
   areas: Area[];
   warnings: Diagnostic[];
+  types: BacklogType[];
 }
 export interface Filters {
   search: string;

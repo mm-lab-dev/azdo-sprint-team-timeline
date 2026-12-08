@@ -3,12 +3,12 @@ import type { WorkItem } from "azure-devops-extension-api/WorkItemTracking";
 import type {
   TeamSettingsIteration,
   TeamFieldValues,
+  BacklogConfiguration,
 } from "azure-devops-extension-api/Work";
 import {
   Area,
   GraphResult,
   Item,
-  PlanOptions,
   Sprint,
   Team,
   TeamSettings,
@@ -16,12 +16,19 @@ import {
 import { seedItems, sortSprints } from "../domain/plan";
 import { ReadOnlyHttp } from "../core/azure-devops/http";
 import { PlanRepository } from "./repository";
+import { backlogTypes, seedTypes, agileTypes } from "../domain/backlogs";
 export interface Reader {
   request<T>(path: string, body?: unknown): Promise<T>;
 }
 export const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;
-export function wiql(project: string, areas: Area[], sprint: Sprint): string {
+export function wiql(
+  project: string,
+  areas: Area[],
+  sprint: Sprint,
+  types = seedTypes(agileTypes),
+): string {
   if (!areas.length) throw new Error("No team areas");
+  if (!types.length) throw new Error("No backlog work item types");
   const area = areas
     .map((a) =>
       a.includeChildren
@@ -29,7 +36,7 @@ export function wiql(project: string, areas: Area[], sprint: Sprint): string {
         : `[System.AreaPath] = ${literal(a.path)}`,
     )
     .join(" OR ");
-  return `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = ${literal(project)} AND [System.WorkItemType] IN ('User Story', 'Bug', 'Task') AND [System.IterationPath] = ${literal(sprint.path)} AND (${area}) ORDER BY [System.Id]`;
+  return `SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = ${literal(project)} AND [System.WorkItemType] IN (${types.map(literal).join(", ")}) AND [System.IterationPath] = ${literal(sprint.path)} AND (${area}) ORDER BY [System.Id]`;
 }
 export function parentId(raw: WorkItem): number | undefined {
   const link = raw.relations?.find(
@@ -127,6 +134,24 @@ export class AzureRepository implements PlanRepository {
     const fields = await this.http.request<TeamFieldValues>(
       path + "/teamfieldvalues",
     );
+    const config = await this.http.request<BacklogConfiguration>(
+      `${this.projectPath()}/${encodeURIComponent(teamId)}/_apis/work/backlogconfiguration`,
+    );
+    const categories = await this.http.request<{
+      value: { referenceName: string; workItemTypes: { name: string }[] }[];
+    }>(`${this.projectPath()}/_apis/wit/workitemtypecategories`);
+    const metadata = await this.http.request<{
+      value: { name: string; color: string }[];
+    }>(`${this.projectPath()}/_apis/wit/workitemtypes`);
+    const bugNames =
+      categories.value
+        .find((c) => c.referenceName === "Microsoft.BugCategory")
+        ?.workItemTypes.map((t) => t.name) ?? [];
+    const types = backlogTypes(
+      config,
+      bugNames,
+      new Map(metadata.value.map((t) => [t.name, t.color])),
+    );
     if (fields.field.referenceName !== "System.AreaPath")
       throw new Error("Unsupported team field");
     const values = iterations.value.map((s) => ({
@@ -142,6 +167,7 @@ export class AzureRepository implements PlanRepository {
     }));
     const sprints = sortSprints(values);
     const settings: TeamSettings = {
+      types,
       sprints,
       areas: fields.values.map((a) => ({
         path: a.value,
@@ -153,16 +179,11 @@ export class AzureRepository implements PlanRepository {
     this.cachedSettings.set(teamId, settings);
     return settings;
   }
-  async load(
-    teamId: string,
-    selected: Sprint[],
-    options: PlanOptions = {},
-  ): Promise<GraphResult> {
-    const isBoundary = (item: Item) =>
-      item.type === (options.includeEpics ? "Epic" : "Feature");
+  async load(teamId: string, selected: Sprint[]): Promise<GraphResult> {
     const settings =
       this.cachedSettings.get(teamId) || (await this.settings(teamId));
     const warnings: Diagnostic[] = [];
+    const types = seedTypes(settings.types);
     if (!settings.areas.length || !selected.length)
       return {
         items: [],
@@ -174,7 +195,7 @@ export class AzureRepository implements PlanRepository {
       try {
         const result = await this.http.request<{ workItems: { id: number }[] }>(
           `${this.projectPath()}/_apis/wit/wiql?$top=20000`,
-          { query: wiql(this.project.name, settings.areas, sprint) },
+          { query: wiql(this.project.name, settings.areas, sprint, types) },
         );
         if (result.workItems.length >= 20000)
           warnings.push(message("wiqlLimit", { sprint: sprint.name }));
@@ -241,14 +262,13 @@ export class AzureRepository implements PlanRepository {
       this.project.name,
       settings.areas,
       selected,
+      types,
     ).map((i) => i.id);
     for (let depth = 0; depth < 64; depth++) {
       const parents = [
         ...new Set(
           [...fetched.values()].flatMap((i) =>
-            !isBoundary(i) && i.parentId && !attempted.has(i.parentId)
-              ? [i.parentId]
-              : [],
+            i.parentId && !attempted.has(i.parentId) ? [i.parentId] : [],
           ),
         ),
       ];
@@ -257,7 +277,7 @@ export class AzureRepository implements PlanRepository {
       if (
         depth === 63 &&
         [...fetched.values()].some(
-          (i) => !isBoundary(i) && i.parentId && !attempted.has(i.parentId),
+          (i) => i.parentId && !attempted.has(i.parentId),
         )
       )
         warnings.push(message("depthLimit"));

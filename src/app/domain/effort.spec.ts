@@ -94,10 +94,13 @@ test("USは子孫Taskの工数をSprintごとに合算し、US自身や他Sprint
     new Set(),
   );
   expect([...node.taskEffortBySprint]).toEqual(before);
-  for (const type of ["Epic", "Feature", "Bug"])
+  for (const type of ["Epic", "Feature"])
     expect(
       completionPercent(
-        barEffort([{ ...node, item: { ...node.item, type } }], 1),
+        barEffort(
+          [{ ...node, item: { ...node.item, type, role: undefined } }],
+          1,
+        ),
       ),
     ).toBeNull();
 });

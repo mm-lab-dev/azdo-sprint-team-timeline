@@ -52,7 +52,7 @@ test.each([
     teamId: "team",
     filters: {
       search: "",
-      excludedTypes: ["Other"],
+      excludedTypes: [false],
       excludedStates: [],
       excludedAssignees: [],
     },

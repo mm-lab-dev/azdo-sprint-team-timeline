@@ -98,7 +98,7 @@ test.each([
   }),
   JSON.stringify({
     version: 2,
-    excludedTypes: ["Future type"],
+    excludedTypes: [123],
     excludedStates: [],
     excludedAssignees: [],
   }),

@@ -201,19 +201,19 @@ test("検索欄をテーマに合わせ、種類と状態を指定の色で表�
     "background-color",
     "rgb(255, 255, 255)",
   );
-  await expect(page.locator(".type-dot.epic")).toHaveCSS(
+  await expect(page.locator('.type-dot[data-type="Epic"]')).toHaveCSS(
     "background-color",
     "rgb(255, 123, 0)",
   );
-  await expect(page.locator(".type-dot.feature")).toHaveCSS(
+  await expect(page.locator('.type-dot[data-type="Feature"]')).toHaveCSS(
     "background-color",
     "rgb(119, 59, 147)",
   );
-  await expect(page.locator(".type-dot.story")).toHaveCSS(
+  await expect(page.locator('.type-dot[data-type="User Story"]')).toHaveCSS(
     "background-color",
     "rgb(0, 156, 204)",
   );
-  await expect(page.locator(".type-dot.task")).toHaveCSS(
+  await expect(page.locator('.type-dot[data-type="Task"]')).toHaveCSS(
     "background-color",
     "rgb(200, 173, 85)",
   );
@@ -359,7 +359,10 @@ test("未割当のバーにアイコンを出さず、Taskと子のあるUSだ�
   await expect(page.locator('[data-item-id="101"] .progress-value')).toHaveText(
     ["50%", "50%"],
   );
-  for (const id of [900, 1, 501, 502, 503, 505]) {
+  await expect(page.locator('[data-item-id="501"] .progress-value')).toHaveText(
+    ["40%", "80%"],
+  );
+  for (const id of [900, 1, 502, 503, 505]) {
     await expect(
       page.locator('[data-item-id="' + id + '"] .progress-value'),
     ).toHaveCount(0);

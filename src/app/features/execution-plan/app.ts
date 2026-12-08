@@ -43,8 +43,9 @@ import {
   Sprint,
   Team,
   WorkItemType,
-  workItemTypes,
+  BacklogType,
 } from "../../domain/model";
+import { roleOf } from "../../domain/backlogs";
 import { assigneeOf, unassignedId } from "../../domain/assignee";
 import { barEffort, completionPercent } from "../../domain/effort";
 import { AssigneeAvatar } from "../../shared/assignee-avatar";
@@ -140,12 +141,13 @@ export class App {
     search: "",
     ...defaultFilters(),
   });
-  readonly typeOptions = workItemTypes.map((type) => ({
-    type,
-    label: type === "User Story" ? "US" : type,
-  }));
-  readonly includeEpics = computed(
-    () => !this.filters().excludedTypes.includes("Epic"),
+  readonly backlogTypes = signal<BacklogType[]>([]);
+  readonly typeOptions = computed(() =>
+    this.backlogTypes().map((type) => ({
+      type: type.name,
+      label: type.name === "User Story" ? "US" : type.name,
+      color: type.color,
+    })),
   );
   readonly itemChoices = signal<PlanNode[]>([]);
   readonly itemDialog = viewChild<ElementRef<HTMLDialogElement>>("itemDialog");
@@ -153,7 +155,7 @@ export class App {
   private generation = 0;
   readonly plan = computed(() =>
     buildPlan(this.graph(), this.sprints(), this.range(), {
-      includeEpics: this.includeEpics(),
+      types: this.backlogTypes(),
     }),
   );
   readonly rows = computed(() =>
@@ -370,11 +372,13 @@ export class App {
     this.graph.set({ items: [], seedIds: [], warnings: [] });
     this.sprints.set([]);
     this.settingsWarnings.set([]);
+    this.backlogTypes.set([]);
     try {
       const settings = await this.repository.settings(id);
       if (version !== this.generation) return;
       const sorted = sortSprints(settings.sprints);
       this.sprints.set(sorted);
+      this.backlogTypes.set(settings.types);
       this.settingsWarnings.set(settings.warnings);
       if (this.viewMode !== "hub" && !this.validWidgetCount()) {
         this.loading.set(false);
@@ -428,7 +432,6 @@ export class App {
       const result = await this.repository.load(
         this.teamId(),
         this.selectedSprints(),
-        { includeEpics: this.includeEpics() },
       );
       if (version !== this.generation) return;
       this.graph.set(result);
@@ -438,7 +441,9 @@ export class App {
             .filter(
               (i) =>
                 (this.viewMode !== "hub" && this.dashboardExpandAll()) ||
-                ["Epic", "Feature"].includes(i.type),
+                this.backlogTypes().some(
+                  (t) => t.name === i.type && t.role === "portfolio",
+                ),
             )
             .map((i) => i.id),
         ),
@@ -468,7 +473,6 @@ export class App {
         : [...f.excludedTypes, type],
     }));
     this.saveFilters();
-    if (type === "Epic" && this.includeEpics()) void this.refresh();
   }
   checked(key: "excludedStates" | "excludedAssignees", value: string) {
     return !this.filters()[key].includes(value);
@@ -558,16 +562,31 @@ export class App {
     return day(s).replaceAll("-", "/").slice(5);
   }
   kind(n: PlanNode) {
-    return n.item.type === "Epic"
-      ? "epic"
-      : n.item.type === "Feature"
-        ? "feature"
-        : n.item.type === "User Story"
-          ? "story"
-          : n.item.type === "Bug"
-            ? "bug"
-            : "task";
+    if (n.item.type === "Epic") return "epic";
+    if (n.item.type === "Bug") return "bug";
+    const role = roleOf(n.item);
+    return role === "portfolio"
+      ? "feature"
+      : role === "requirement"
+        ? "story"
+        : "task";
   }
+  typeColor(type: string) {
+    return this.backlogTypes().find((t) => t.name === type)?.color ?? "#808080";
+  }
+  typeInk(type: string) {
+    const color = this.typeColor(type).slice(1);
+    const channel = (offset: number) =>
+      parseInt(color.slice(offset, offset + 2), 16) / 255;
+    const linear = (value: number) =>
+      value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    const luminance =
+      0.2126 * linear(channel(0)) +
+      0.7152 * linear(channel(2)) +
+      0.0722 * linear(channel(4));
+    return luminance > 0.179 ? "#182030" : "#ffffff";
+  }
+
   cellMembers(row: Row, absolute: number) {
     return row.members.filter(
       (n) =>
@@ -635,11 +654,11 @@ export class App {
   }
   progressTitle(members: PlanNode[], sprint?: number) {
     const p = this.progress(members, sprint);
-    if (p.percent === null && !members.every((n) => n.item.type === "Task"))
+    if (p.percent === null && !members.every((n) => roleOf(n.item) === "task"))
       return "";
     return p.percent === null
       ? this.t("progressUnavailable")
-      : (members.every((n) => n.item.type === "User Story") &&
+      : (members.every((n) => roleOf(n.item) === "requirement") &&
         sprint !== undefined
           ? this.t("sprintCompletion", { sprint: this.sprints()[sprint].name })
           : "") +
@@ -693,7 +712,7 @@ export class App {
           : this.t("unplanned"),
       }),
       this.t("tooltipSprints", { names }),
-      ...(n.item.type === "Task" ? [this.progressTitle([n])] : []),
+      ...(roleOf(n.item) === "task" ? [this.progressTitle([n])] : []),
       this.t("tooltipScope"),
     ].join("\n");
   }

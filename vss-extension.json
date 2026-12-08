@@ -2,9 +2,9 @@
   "manifestVersion": 1,
   "id": "azdo-sprint-timeline",
   "publisher": "mm-lab",
-  "version": "0.4.5",
+  "version": "0.5.0",
   "name": "Sprint Team Timeline",
-  "description": "Read-only Sprint timeline for Epics, Features, User Stories, Bugs and Tasks, with periods aggregated from child Tasks.",
+  "description": "Read-only Sprint timeline using your backlog levels, with support for standard processes and custom work item types.",
   "public": true,
   "icons": {
     "default": "resources/icon.png"

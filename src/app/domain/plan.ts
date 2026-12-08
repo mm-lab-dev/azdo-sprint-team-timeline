@@ -8,13 +8,12 @@ import {
   Plan,
   PlanNode,
   PlanOptions,
-  WorkItemType,
-  workItemTypes,
   Row,
   Sprint,
 } from "./model";
 import { assigneeOf } from "./assignee";
 import { aggregateEffort, aggregateTaskSprints, emptyEffort } from "./effort";
+import { agileTypes, roleOf, seedTypes } from "./backlogs";
 
 export const day = (value: string): string => value.slice(0, 10);
 export function todayDay(): string {
@@ -66,12 +65,13 @@ export function seedItems(
   project: string,
   areas: Area[],
   sprints: Sprint[],
+  types = seedTypes(agileTypes),
 ): Item[] {
   const paths = new Set(sprints.map((s) => pathKey(s.path)));
   return items.filter(
     (i) =>
       i.project === project &&
-      ["User Story", "Bug", "Task"].includes(i.type) &&
+      types.includes(i.type) &&
       inAreas(i.areaPath, areas) &&
       paths.has(pathKey(i.iterationPath)),
   );
@@ -85,8 +85,8 @@ export function buildPlan(
   range: Interval,
   options: PlanOptions = {},
 ): Plan {
-  const isBoundary = (item: Item) =>
-    item.type === (options.includeEpics ? "Epic" : "Feature");
+  const types = options.types ?? agileTypes;
+  const definitions = new Map(types.map((t) => [t.name, t]));
   const hierarchyWarnings: Diagnostic[] = [];
   const all = new Map(graph.items.map((i) => [i.id, i]));
   const retained = new Map<number, Item>();
@@ -97,8 +97,10 @@ export function buildPlan(
     while (item && item.project === project && !retained.has(item.id)) {
       if (seen.has(item.id)) break;
       seen.add(item.id);
-      retained.set(item.id, item);
-      if (isBoundary(item)) break;
+      retained.set(item.id, {
+        ...item,
+        role: definitions.get(item.type)?.role ?? "unsupported",
+      });
       item = item.parentId ? all.get(item.parentId) : undefined;
     }
   }
@@ -133,12 +135,12 @@ export function buildPlan(
       }
       chain.add(cursor);
       const item: Item | undefined = nodes.get(cursor)?.item;
-      cursor = item && isBoundary(item) ? undefined : item?.parentId;
+      cursor = item?.parentId;
     }
     chain.forEach((n) => done.add(n));
   }
   for (const node of nodes.values()) {
-    const parentId = isBoundary(node.item) ? undefined : node.item.parentId;
+    const parentId = node.item.parentId;
     const parent = parentId ? nodes.get(parentId) : undefined;
     if (
       parent &&
@@ -146,13 +148,9 @@ export function buildPlan(
       !broken.has(node.item.id)
     ) {
       parent.children.push(node);
-      if (!(
-        (parent.item.type === "Epic" && node.item.type === "Feature") ||
-        (parent.item.type === "Feature" &&
-          ["User Story", "Bug"].includes(node.item.type)) ||
-        (["User Story", "Bug"].includes(parent.item.type) &&
-          node.item.type === "Task")
-      ))
+      const parentType = definitions.get(parent.item.type);
+      const childType = definitions.get(node.item.type);
+      if (parentType && childType && parentType.rank <= childType.rank)
         hierarchyWarnings.push(
           message("unexpectedHierarchy", {
             parent: parent.item.id,
@@ -165,7 +163,7 @@ export function buildPlan(
         hierarchyWarnings.push(message("missingParent", { id: node.item.id }));
       roots.push(node);
     }
-    if (!workItemTypes.includes(node.item.type as WorkItemType))
+    if (roleOf(node.item) === "unsupported")
       hierarchyWarnings.push(
         message("unsupportedAncestor", {
           id: node.item.id,
@@ -195,7 +193,7 @@ export function buildPlan(
       n.children.map((c) => c.taskEffortBySprint),
     );
     const own =
-      !["Feature", "Epic"].includes(n.item.type) && ownIndex !== undefined
+      ["requirement", "task"].includes(roleOf(n.item)) && ownIndex !== undefined
         ? [ownIndex]
         : [];
     n.activeSprints = union([
@@ -203,7 +201,7 @@ export function buildPlan(
       ...n.children.flatMap((c) => c.activeSprints),
     ]);
     n.taskSprints = union([
-      ...(n.item.type === "Task" ? own : []),
+      ...(roleOf(n.item) === "task" ? own : []),
       ...n.children.flatMap((c) => c.taskSprints),
     ]);
     n.interval = bounds(n.activeSprints);
@@ -274,8 +272,8 @@ export function visibleRows(
     if (!keep.has(n.item.id)) return [];
     const children = n.children.flatMap(project);
     if (
-      !workItemTypes.includes(n.item.type as WorkItemType) ||
-      filters.excludedTypes.includes(n.item.type as WorkItemType)
+      roleOf(n.item) === "unsupported" ||
+      filters.excludedTypes.includes(n.item.type)
     )
       return children;
     const key = JSON.stringify([

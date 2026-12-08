@@ -97,7 +97,7 @@ export const ja = {
   unplanned: "未計画",
   tooltipSprints: "集約元Sprint: {names}",
   tooltipScope:
-    "取得した子TaskとUS・Bug自身の有効Sprintを集約。範囲外の子Taskは未取得。",
+    "取得した子孫と要件・タスク相当の項目自身の有効Sprintを集約。範囲外の子Taskは未取得。",
   mockOpened: "モック: Work Item #{id} を開きました。",
   openFailed: "Work Itemフォームを開けませんでした。再試行してください。",
   hierarchyCycle: "親子循環: #{id} の親リンクを切断しました。",
@@ -229,7 +229,7 @@ export const en: Record<MessageKey, string> = {
   unplanned: "Unplanned",
   tooltipSprints: "Source Sprints: {names}",
   tooltipScope:
-    "Aggregates fetched child Tasks and valid Story/Bug Sprint assignments. Child Tasks outside the range are not fetched.",
+    "Aggregates fetched descendants and valid requirement/task Sprint assignments. Child Tasks outside the range are not fetched.",
   mockOpened: "Mock: opened Work Item #{id}.",
   openFailed: "Could not open the Work Item form. Try again.",
   hierarchyCycle: "Hierarchy cycle: detached the parent link of #{id}.",

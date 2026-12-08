@@ -277,14 +277,13 @@ test("Epic選択時に祖先を含め、Featureを飛ばしてUSへつなぐ", (
     ...items[0],
     id: 900,
     type: "Epic",
-    parentId: 999,
+    parentId: undefined,
     iterationPath: sprints[5].path,
   });
   const plan = buildPlan(
     { items: value, seedIds: [202, 302], warnings: [] },
     sprints,
     [1, 3],
-    { includeEpics: true },
   );
   const rows = visibleRows(
     plan,

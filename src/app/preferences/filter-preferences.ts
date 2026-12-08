@@ -1,9 +1,4 @@
-import {
-  Assignee,
-  Filters,
-  WorkItemType,
-  workItemTypes,
-} from "../domain/model";
+import { Assignee, Filters, WorkItemType } from "../domain/model";
 import { unassignedId } from "../domain/assignee";
 
 export interface FilterScope {
@@ -45,9 +40,6 @@ export function validExclusions(
   const record = value as Record<string, unknown>;
   return (
     stringList(record["excludedTypes"]) &&
-    record["excludedTypes"].every((t) =>
-      workItemTypes.includes(t as WorkItemType),
-    ) &&
     stringList(record["excludedStates"]) &&
     stringList(record["excludedAssignees"])
   );

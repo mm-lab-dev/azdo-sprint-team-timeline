@@ -1,11 +1,19 @@
+import {
+  backlogFixture,
+  bugCategoriesFixture,
+  typeMetadataFixture,
+} from "../fixtures/backlogs";
 import { expect, Page, test } from "@playwright/test";
-import { sprints } from "../fixtures/mock";
+import { items, sprints } from "../fixtures/mock";
+import type { Item } from "../src/app/domain/model";
 
 async function openSdkHost(
   page: Page,
   mode: "success" | "empty-once" | "forbidden" | "no-project" = "success",
   culture = "ja-JP",
   identity = { hostId: "host-id", userId: "user-id" },
+  configuration = backlogFixture(),
+  data: Item[] = [],
 ) {
   let teamRequests = 0;
   await page.route("**/__api/**", async (route) => {
@@ -37,8 +45,50 @@ async function openSdkHost(
           values: [{ value: "Demo\\Platform", includeChildren: true }],
         },
       });
-    if (path === "/__api/project-id/_apis/wit/wiql")
-      return route.fulfill({ json: { workItems: [] } });
+    if (path.endsWith("/backlogconfiguration"))
+      return route.fulfill({ json: configuration });
+    if (path.endsWith("/workitemtypecategories"))
+      return route.fulfill({ json: bugCategoriesFixture });
+    if (path.endsWith("/workitemtypes"))
+      return route.fulfill({ json: typeMetadataFixture });
+    if (path === "/__api/project-id/_apis/wit/wiql") {
+      const query = route.request().postDataJSON().query as string;
+      return route.fulfill({
+        json: {
+          workItems: data
+            .filter(
+              (i) =>
+                query.includes(`'${i.type}'`) &&
+                query.includes(`'${i.iterationPath}'`),
+            )
+            .map((i) => ({ id: i.id })),
+        },
+      });
+    }
+    if (path.endsWith("/workitemsbatch")) {
+      const ids = route.request().postDataJSON().ids as number[];
+      return route.fulfill({
+        json: {
+          value: data
+            .filter((i) => ids.includes(i.id))
+            .map((i) => ({
+              id: i.id,
+              fields: {
+                "System.TeamProject": i.project,
+                "System.WorkItemType": i.type,
+                "System.Title": i.title,
+                "System.State": i.state,
+                "System.AreaPath": i.areaPath,
+                "System.IterationPath": i.iterationPath,
+                "System.Parent": i.parentId,
+                "Microsoft.VSTS.Scheduling.OriginalEstimate":
+                  i.originalEstimate,
+                "Microsoft.VSTS.Scheduling.RemainingWork": i.remainingWork,
+              },
+            })),
+        },
+      });
+    }
     return route.fulfill({ status: 404, json: {} });
   });
   await page.route("**/__sdk-host", (route) =>
@@ -243,3 +293,100 @@ test("実SDKの利用者・組織情報ごとにフィルター設定を分離�
     host.app.getByRole("checkbox", { name: "種類 Feature", exact: true }),
   ).not.toBeChecked();
 });
+
+for (const requirement of [
+  "Issue",
+  "User Story",
+  "Product Backlog Item",
+  "Requirement",
+  "Request",
+]) {
+  test(
+    requirement + "の設定からフィルター・期間・進捗・保存を反映する",
+    async ({ page }) => {
+      await page.clock.setFixedTime(new Date("2026-12-08T00:00:00Z"));
+      const custom = requirement === "Request";
+      const task = custom ? "Activity" : "Task";
+      const config = backlogFixture(requirement, "off", task);
+      if (custom) {
+        config.requirementBacklog.color = "101010";
+        config.taskBacklog.color = "f0e000";
+      }
+      const data: Item[] = [
+        {
+          ...items[1],
+          type: requirement,
+          parentId: undefined,
+          iterationPath: "Demo",
+        },
+        {
+          ...items[2],
+          type: task,
+          iterationPath: sprints[4].path,
+          originalEstimate: 10,
+          remainingWork: 5,
+        },
+      ];
+      let host = await openSdkHost(
+        page,
+        "success",
+        "ja-JP",
+        { hostId: "host-id", userId: "user-id" },
+        config,
+        data,
+      );
+      const label = requirement === "User Story" ? "US" : requirement;
+      await expect(
+        host.app.getByRole("checkbox", { name: "種類 " + label, exact: true }),
+      ).toBeChecked();
+      await expect(
+        host.app.getByRole("checkbox", { name: "種類 Bug", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        host.app.locator('[data-item-id="101"] .progress-value'),
+      ).toContainText("50%");
+      await host.app
+        .getByRole("button", { name: "すべて展開", exact: true })
+        .click();
+      await expect(host.app.locator('[data-item-id="201"]')).toBeVisible();
+      if (custom) {
+        await expect(
+          host.app.locator('[data-item-id="101"] .bar').first(),
+        ).toHaveCSS("background-color", "rgb(16, 16, 16)");
+        await expect(
+          host.app.locator('[data-item-id="101"] .progress-value').first(),
+        ).toHaveCSS("color", "rgb(255, 255, 255)");
+        await expect(
+          host.app.locator('[data-item-id="201"] .bar').first(),
+        ).toHaveCSS("color", "rgb(24, 32, 48)");
+        await host.app
+          .locator("body")
+          .screenshot({ path: "artifacts/custom-backlog-light.png" });
+        await host.app.locator("html").evaluate((html) => {
+          (html as HTMLElement).dataset["hostTheme"] = "dark";
+        });
+        await host.app
+          .locator("body")
+          .screenshot({ path: "artifacts/custom-backlog-dark.png" });
+      }
+      await host.app
+        .getByRole("checkbox", { name: "種類 " + label, exact: true })
+        .uncheck();
+      await expect(host.app.locator('[data-item-id="101"]')).toHaveCount(0);
+      await expect(host.app.locator('[data-item-id="201"]')).toBeVisible();
+      host = await openSdkHost(
+        page,
+        "success",
+        "ja-JP",
+        { hostId: "host-id", userId: "user-id" },
+        config,
+        data,
+      );
+      await expect(
+        host.app.getByRole("checkbox", { name: "種類 " + label, exact: true }),
+      ).not.toBeChecked();
+      await expect(host.app.locator('[data-item-id="101"]')).toHaveCount(0);
+      await expect(host.app.locator('[data-item-id="201"]')).toBeVisible();
+    },
+  );
+}

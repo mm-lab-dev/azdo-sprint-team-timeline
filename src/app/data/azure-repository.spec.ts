@@ -1,3 +1,8 @@
+import {
+  backlogFixture,
+  bugCategoriesFixture,
+  typeMetadataFixture,
+} from "../../../fixtures/backlogs";
 import { formatMessage } from "../i18n/messages";
 import type { WorkItem } from "azure-devops-extension-api/WorkItemTracking";
 import {
@@ -56,6 +61,9 @@ function fixture(seedCount = 201) {
           field: { referenceName: "System.AreaPath" },
           values: [{ value: "Demo\\Platform", includeChildren: true }],
         };
+      if (path.endsWith("/backlogconfiguration")) return backlogFixture();
+      if (path.endsWith("/workitemtypecategories")) return bugCategoriesFixture;
+      if (path.endsWith("/workitemtypes")) return typeMetadataFixture;
       if (path.includes("/wiql"))
         return {
           workItems: Array.from({ length: seedCount }, (_, i) => ({
@@ -85,6 +93,59 @@ function fixture(seedCount = 201) {
   return { repository, request, requests };
 }
 describe("Azure DevOps読み取り専用repository", () => {
+  test("チーム設定のカスタムタイプをWIQLと起点判定へ反映し、表示階層を越えて祖先を取得する", async () => {
+    const f = fixture(1);
+    const original = f.request.getMockImplementation()!;
+    f.request.mockImplementation(async (path, body) => {
+      if (path.endsWith("/backlogconfiguration"))
+        return backlogFixture("Customer's Request", "off", "Activity");
+      if (path.endsWith("/workitemsbatch"))
+        return {
+          value: (body as { ids: number[] }).ids.map((id) =>
+            id === 1
+              ? raw(1, "Activity", 2)
+              : id === 2
+                ? raw(2, "Customer's Request", 3)
+                : raw(3, "Task"),
+          ),
+        };
+      return original(path, body);
+    });
+    const settings = await f.repository.settings("team");
+    expect(settings.types?.map((t) => t.name)).toEqual([
+      "Epic",
+      "Feature",
+      "Customer's Request",
+      "Activity",
+    ]);
+    const graph = await f.repository.load("team", [sprints[2]]);
+    expect(graph.seedIds).toEqual([1]);
+    expect(graph.items.map((i) => i.id)).toEqual([1, 2, 3]);
+    const query = (
+      f.requests.find((r) => r.path.includes("/wiql"))!.body as {
+        query: string;
+      }
+    ).query;
+    expect(query).toContain("IN ('Customer''s Request', 'Activity')");
+    expect(query).not.toContain("'Bug'");
+  });
+  test("バックログ設定取得失敗を空の正常結果にせず再試行できる", async () => {
+    const f = fixture(1);
+    const original = f.request.getMockImplementation()!;
+    let denied = true;
+    f.request.mockImplementation(async (path, body) => {
+      if (denied && path.endsWith("/backlogconfiguration"))
+        throw { status: 403 };
+      return original(path, body);
+    });
+    await expect(f.repository.settings("team")).rejects.toEqual({
+      status: 403,
+    });
+    denied = false;
+    await expect(
+      f.repository.load("team", [sprints[2]]),
+    ).resolves.toMatchObject({ seedIds: [1] });
+  });
   test("BugをWIQLの起点に含め、未計画Bugの祖先もTaskから取得する", async () => {
     const f = fixture(2);
     const original = f.request.getMockImplementation()!;
@@ -128,7 +189,7 @@ describe("Azure DevOps読み取り専用repository", () => {
     item.fields["Microsoft.VSTS.Scheduling.OriginalEstimate"] = null;
     expect(mapItem(item).originalEstimate).toBeUndefined();
   });
-  test("Epic選択時だけFeature上位を取得し、Epicより上は辿らない", async () => {
+  test("表示タイプに関係なくEpicを越えて実際の祖先を取得する", async () => {
     const f = fixture(1);
     const original = f.request.getMockImplementation()!;
     f.request.mockImplementation(async (path, body) => {
@@ -136,14 +197,12 @@ describe("Azure DevOps読み取り専用repository", () => {
         const ids = (body as { ids: number[] }).ids;
         if (ids.includes(9002)) return { value: [raw(9002, "Feature", 9003)] };
         if (ids.includes(9003)) return { value: [raw(9003, "Epic", 9004)] };
-        if (ids.includes(9004)) throw new Error("Above display boundary");
+        if (ids.includes(9004)) return { value: [raw(9004, "Task")] };
       }
       return original(path, body);
     });
-    const result = await f.repository.load("team", [sprints[2]], {
-      includeEpics: true,
-    });
-    expect(result.items.map((i) => i.id)).toEqual([1, 9001, 9002, 9003]);
+    const result = await f.repository.load("team", [sprints[2]]);
+    expect(result.items.map((i) => i.id)).toEqual([1, 9001, 9002, 9003, 9004]);
     expect(result.warnings).toEqual([]);
   });
   test("担当者のID・画像URLを保持し、不正スキームは取り込まない", () => {
@@ -171,7 +230,7 @@ describe("Azure DevOps読み取り専用repository", () => {
     };
     expect(mapItem(item).assignedToAvatar).toBeUndefined();
   });
-  test("Featureで祖先取得を止め、上位Epicの権限エラーも発生させない", async () => {
+  test("祖先が権限不足でも取得できた項目を保持し警告する", async () => {
     const f = fixture(1);
     const original = f.request.getMockImplementation()!;
     f.request.mockImplementation(async (path, body) => {
@@ -184,11 +243,11 @@ describe("Azure DevOps読み取り専用repository", () => {
     });
     const result = await f.repository.load("team", [sprints[2]]);
     expect(result.items.map((i) => i.id)).toEqual([1, 9001, 9002]);
-    expect(result.warnings).toEqual([]);
+    expect(result.warnings.length).toBeGreaterThan(0);
     const requestedIds = f.request.mock.calls
       .filter(([path]) => path.endsWith("/workitemsbatch"))
       .flatMap(([, body]) => (body as { ids: number[] }).ids);
-    expect(requestedIds).not.toContain(9003);
+    expect(requestedIds).toContain(9003);
   });
   test("Featureに到達しない想定外階層でもTaskと取得できる親を保持", async () => {
     const f = fixture(1);

@@ -1,3 +1,8 @@
+import {
+  backlogFixture,
+  bugCategoriesFixture,
+  typeMetadataFixture,
+} from "../fixtures/backlogs";
 import { expect, Page, test } from "@playwright/test";
 import { items, sprints } from "../fixtures/mock";
 import {
@@ -282,6 +287,12 @@ async function openHost(
           ],
         },
       });
+    if (path.endsWith("/backlogconfiguration"))
+      return route.fulfill({ json: backlogFixture() });
+    if (path.endsWith("/workitemtypecategories"))
+      return route.fulfill({ json: bugCategoriesFixture });
+    if (path.endsWith("/workitemtypes"))
+      return route.fulfill({ json: typeMetadataFixture });
     if (path.endsWith("/wiql")) {
       if (forbidden) return route.fulfill({ status: 403, json: {} });
       const query = (route.request().postDataJSON() as { query: string }).query;

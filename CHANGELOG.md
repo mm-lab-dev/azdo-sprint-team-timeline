@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Discover backlog levels and participating work item types for Basic, Agile, Scrum, CMMI, and inherited custom processes. Use these types for queries, filters, legends, colors, periods, and progress.
+- Follow the team’s Bug backlog behavior and fetch actual ancestors independently of display filters. Preserve parent links even for unusual type combinations.
+- Preserve version 2 Hub and dashboard settings while allowing custom type exclusions. Types without a backlog and custom effort-field mappings remain outside the supported scope.
+
 ## 0.4.5
 
 - Store excluded types, states and assignees in both the Hub and dashboard. Newly retrieved candidates are included automatically unless explicitly excluded.

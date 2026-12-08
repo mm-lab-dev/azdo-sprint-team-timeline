@@ -100,7 +100,7 @@
       <fieldset class="type-picker" [attr.aria-label]="t('displayTypes')">
         <legend>{{ t('workItemTypes') }}</legend>
         <div class="type-options">
-          @for (option of typeOptions; track option.type) {<label
+          @for (option of typeOptions(); track option.type) {<label
             ><input
               type="checkbox"
               [attr.aria-label]="t('typeLabel', {type: option.label})"
@@ -108,7 +108,9 @@
               [disabled]="loading()"
               (change)="toggleType(option.type)"
             /><span
-              [class]="'type-dot ' + (option.type === 'User Story' ? 'story' : option.type.toLowerCase())"
+              class="type-dot"
+              [attr.data-type]="option.type"
+              [style.background-color]="option.color"
             ></span
             >{{ option.label }}</label
           >}
@@ -205,11 +207,13 @@
         >
       </div>
       <div class="legend">
-        <span><i class="epic"></i>Epic</span
-        ><span><i class="feature"></i>Feature</span
-        ><span><i class="story"></i>User Story</span
-        ><span><i class="bug"></i>Bug</span><span><i class="task"></i>Task</span
-        ><span><i class="gap"></i>{{ t('taskGap') }}</span>
+        @for (option of typeOptions(); track option.type) {
+        <span
+          ><i [style.background-color]="option.color"></i>{{ option.label
+          }}</span
+        >
+        }
+        <span><i class="gap"></i>{{ t('taskGap') }}</span>
       </div>
     </div>
     <p class="scope-note">{{ t('scopeNote') }}</p>
@@ -341,10 +345,10 @@
             <span
               class="type-mark"
               [class]="'type-mark ' + kind(row.node)"
+              [style.background-color]="typeColor(row.node.item.type)"
+              [style.color]="typeInk(row.node.item.type)"
               [title]="row.node.item.type"
-              >{{ kind(row.node) === 'epic' ? 'E' : kind(row.node) === 'feature'
-              ? 'F' : kind(row.node) === 'story' ? 'U' : kind(row.node) ===
-              'bug' ? 'B' : 'T' }}</span
+              >{{ row.node.item.type.slice(0, 1).toUpperCase() }}</span
             >
             <button class="item-link" (click)="openMembers(row.members)">
               <small>{{ rowIds(row) }}</small
@@ -371,6 +375,8 @@
             progress(members, range()[0] + i);
             <button
               [class]="'bar ' + kind(row.node)"
+              [style.background-color]="typeColor(row.node.item.type)"
+              [style.color]="typeInk(row.node.item.type)"
               [attr.data-progress]="p.percent"
               [class.gap]="gap(row, range()[0] + i)"
               [class.bar-start]="!occupied(row, range()[0] + i - 1)"
@@ -399,6 +405,7 @@
               >
               @if (p.percent !== null) {<span
                 class="progress-value"
+                style="color: inherit"
                 [class.outside]="p.outside"
                 [title]="progressTitle(members, range()[0] + i)"
                 >{{ p.label }}@if (p.partial) {*}</span

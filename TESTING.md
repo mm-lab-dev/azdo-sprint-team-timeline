@@ -1,5 +1,14 @@
 # Verification record
 
+## 0.5.0 backlog configuration support — 2026-12-08
+
+- 104 unit tests and 54 Playwright tests pass locally. Added coverage for Basic, Agile, Scrum, CMMI, custom requirement/task types, added portfolio levels, Bug behavior, unusual parent links, query escaping, metadata errors, and version 2 Hub/widget preference compatibility.
+- Browser tests use real SDK iframe messaging with synthetic API responses. Each standard requirement type and a custom type are exercised through retrieval, periods, progress, filtering, and reload persistence.
+- Custom colors are checked for readable text; light/dark custom-type screenshots are generated under `artifacts/`.
+- Production build, ESLint, and Prettier checks pass. The 0.5.0 VSIX is prepared locally and inspected for identity, version, scopes, packaged assets, and SHA-256. Marketplace publication remains pending. Real-organization checks remain pending; see the added checklist in `docs/manual-smoke.md`.
+
+## Previous release verification
+
 Local verification: 2026-12-07, version 0.4.5, Windows, Node.js 22.23.4, npm 10, Chromium.
 
 - 89 unit tests: extraction, Sprint aggregation, Bug retrieval and hierarchy, row grouping, effort calculations, REST response mapping, batching, retries, bilingual dictionaries, exclusion-list filtering and preference validation.

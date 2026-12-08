@@ -1,4 +1,5 @@
 import { Effort, Item, PlanNode } from "./model";
+import { roleOf } from "./backlogs";
 export const emptyEffort = (): Effort => ({
   remaining: 0,
   original: 0,
@@ -24,10 +25,7 @@ export function aggregateEffort(item: Item, children: Effort[]): Effort {
     item.originalEstimate >= 0 &&
     typeof item.remainingWork === "number" &&
     Number.isFinite(item.remainingWork);
-  if (
-    item.type === "Task" ||
-    (total.estimatedCount + total.missingCount === 0 && valid)
-  ) {
+  if (roleOf(item) === "task") {
     if (valid) {
       total.remaining += item.remainingWork!;
       total.original += item.originalEstimate!;
@@ -54,17 +52,17 @@ export function aggregateTaskSprints(
     );
   for (const child of children)
     for (const [sprint, effort] of child) add(sprint, effort);
-  if (item.type === "Task" && ownSprint !== undefined)
+  if (roleOf(item) === "task" && ownSprint !== undefined)
     add(ownSprint, aggregateEffort(item, []));
   return totals;
 }
 
 export function barEffort(members: PlanNode[], sprint?: number): Effort {
-  if (members.every((n) => n.item.type === "Task"))
+  if (members.every((n) => roleOf(n.item) === "task"))
     return sumEffort(members.map((n) => n.effort));
   if (
     sprint !== undefined &&
-    members.every((n) => n.item.type === "User Story")
+    members.every((n) => roleOf(n.item) === "requirement")
   )
     return sumEffort(
       members.map((n) => n.taskEffortBySprint.get(sprint) ?? emptyEffort()),
