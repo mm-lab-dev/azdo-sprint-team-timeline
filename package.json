@@ -1,6 +1,6 @@
 {
   "name": "azdo-sprint-team-timeline",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "displayName": "Sprint Team Timeline",
   "description": "A read-only Azure Boards Sprint timeline aggregated from child Tasks.",
@@ -21,6 +21,7 @@
   "scripts": {
     "start:mock": "node scripts/angular.mjs serve --host 127.0.0.1 --port 4200",
     "assets:listing": "node scripts/listing-assets.mjs",
+    "assets:navigation": "node scripts/navigation-icons.mjs",
     "assets:avatars": "node scripts/avatar-assets.mjs",
     "build": "node scripts/angular.mjs build --base-href ./",
     "lint": "eslint . --max-warnings 0",

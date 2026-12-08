@@ -89,3 +89,9 @@ REST取得は7.1の実JSON応答形（配列のcount/valueラップを含む）�
 - 2026-12-08: Backlog levelsに基づく標準4Process・カスタムタイプ対応を準備。単体105件、E2E56件、Lint、書式、productionビルドを確認。状態色取得、正式名表示、ポップアップの外側クリック／Esc、承認済みの下端進捗ゲージを含む。
 - VSIX: `artifacts/mm-lab.azdo-sprint-timeline-0.5.1.vsix`。publisher・拡張ID・contribution ID・権限を維持。0.4.5のversion 2保存設定と互換。
 - 実組織のProcess別確認とMarketplace公開は未実施。ローカルパッケージ検査記録は`artifacts/package-inspection-0.5.1.json`。
+
+## 0.5.2のリリース準備
+
+- Boardsメニュー用のライト・ダーク別32px透過PNGを追加。Hubのicon参照とaddressable配布対象を確認。既存の拡張ID・contribution ID・権限・設定を維持。
+- VSIX: `artifacts/mm-lab.azdo-sprint-timeline-0.5.2.vsix`。検査記録: `artifacts/package-inspection-0.5.2.json`。
+- 実Azure DevOpsホストでのメニュー描画とMarketplace公開は未実施。

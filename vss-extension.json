@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "azdo-sprint-timeline",
   "publisher": "mm-lab",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "name": "Sprint Team Timeline",
   "description": "Read-only Sprint timeline using your backlog levels, with support for standard processes and custom work item types.",
   "public": true,
@@ -50,6 +50,14 @@
   ],
   "scopes": ["vso.work", "vso.project"],
   "files": [
+    {
+      "path": "resources/hub-icon-light.png",
+      "addressable": true
+    },
+    {
+      "path": "resources/hub-icon-dark.png",
+      "addressable": true
+    },
     {
       "path": "resources/icon.png",
       "addressable": true
@@ -126,6 +134,10 @@
       "targets": ["ms.vss-work-web.work-hub-group"],
       "properties": {
         "name": "Sprint Team Timeline",
+        "icon": {
+          "light": "resources/hub-icon-light.png",
+          "dark": "resources/hub-icon-dark.png"
+        },
         "uri": "dist/azdo-sprint-team-timeline/browser/index.html"
       }
     },

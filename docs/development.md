@@ -1,5 +1,7 @@
 # Development
 
+`npm run assets:navigation`で、左メニュー用の透過32px PNG（16px表示用2倍解像度）と`artifacts/hub-icon-preview.png`を生成します。明るいテーマは黒系、暗いテーマは白系のタイムラインアイコンを使用します。実ホストでのメニュー表示確認は別途必要です。
+
 Azure BoardsにSprint単位の閲覧専用タイムラインを追加するAzure DevOps Services拡張です。選択チームのBacklog levelsから、標準Processとカスタムタイプの対象・集計上の役割を取得します。
 
 USのIteration Pathだけに依存せず、取得対象の子Taskの所属Sprintを集約します。要件・タスク相当の項目自身の有効なSprintも和集合に含め、ポートフォリオ自身のIterationは使いません。横軸は日・週・月ではなく、すべて等幅のSprint列です。

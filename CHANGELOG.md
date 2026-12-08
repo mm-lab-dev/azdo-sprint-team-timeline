@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+
+- Use a theme-aware monochrome timeline icon in the Boards navigation menu.
+
 ## 0.5.1
 
 - Show progress in a thin, consistently colored gauge along the bottom of each bar. Preserve configured work item type colors and existing percentage labels.

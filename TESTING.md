@@ -1,5 +1,12 @@
 # Verification record
 
+## 0.5.2 — 2026-12-08
+
+- Change scope: theme-aware Boards navigation icons and package metadata. Application behavior and settings are unchanged from 0.5.1.
+- Both supplied navigation icons are transparent 32×32 PNGs, intended for 16px display. Light and dark variants are visually reviewed.
+- Unit tests, ESLint, Prettier, production build, and local VSIX inspection pass. The packaged Hub icon references, addressable assets, publisher, extension ID, version, read-only scopes, asset hashes, and SHA-256 are checked. See artifacts/package-inspection-0.5.2.json.
+- Application E2E coverage remains the 56 successful tests recorded for 0.5.1. Real Azure DevOps navigation rendering, Marketplace validation, and publication remain pending.
+
 ## 0.5.1 — 2026-12-08
 
 Local checks pass: **105 unit tests**, **56 Playwright tests**, production build, ESLint, and Prettier.
