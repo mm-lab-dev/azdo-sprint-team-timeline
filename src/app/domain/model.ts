@@ -39,6 +39,7 @@ export interface BacklogType {
   levelName: string;
   rank: number;
   color: string;
+  states?: { name: string; color: string }[];
 }
 export interface PlanOptions {
   types?: readonly BacklogType[];

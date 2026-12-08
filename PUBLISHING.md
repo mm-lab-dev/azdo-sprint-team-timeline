@@ -1,4 +1,4 @@
-# 0.5.0 public release preparation
+# 0.5.1 public release preparation
 
 Extension ID: `azdo-sprint-timeline`. Display name: **Sprint Team Timeline**. Publisher: `mm-lab`.
 
@@ -6,7 +6,7 @@ Source repository: https://github.com/mm-lab-dev/azdo-sprint-team-timeline
 
 The manifest is prepared for a public Marketplace listing (`public:true`). No recipient Azure DevOps organization is specified. Packaging is local; uploading and making the extension available through Marketplace are separate operations and have not been performed.
 
-Version 0.5.0 adds backlog-driven work item types for standard and inherited custom processes. Publisher, extension ID and contribution IDs remain unchanged so the VSIX updates the existing Marketplace listing. Version 2 Hub and widget settings from 0.4.5 remain compatible; no reset or widget reconfiguration is required. New work item types are included unless explicitly excluded. Bug display and progress now follow the team’s backlog setting. Upload this VSIX through the existing listing’s update action; do not create a separate extension.
+Version 0.5.1 builds on the backlog-driven work item type support introduced in 0.5.0. Publisher, extension ID and contribution IDs remain unchanged so the VSIX updates the existing Marketplace listing. Version 2 Hub and widget settings from 0.4.5 remain compatible; no reset or widget reconfiguration is required. New work item types are included unless explicitly excluded. Bug display and progress now follow the team’s backlog setting. This package also includes configured state colors, full User Story labels, outside-click/Escape dismissal of filter popups, and the approved bottom progress gauge with unchanged percentage styling. Upload this VSIX through the existing listing’s update action; do not create a separate extension.
 
 ## Build and review
 
@@ -14,7 +14,7 @@ Version 0.5.0 adds backlog-driven work item types for standard and inherited cus
 npm run package:vsix
 ```
 
-This generates `artifacts/mm-lab.azdo-sprint-timeline-0.5.0.vsix`. The default publisher is taken from the manifest. Use `AZDO_PUBLISHER` only when building for a different authorized publisher.
+This generates `artifacts/mm-lab.azdo-sprint-timeline-0.5.1.vsix`. The default publisher is taken from the manifest. Use `AZDO_PUBLISHER` only when building for a different authorized publisher.
 
 Review the README, listing images, icon, MIT license, third-party notices, and [verification record](TESTING.md). The package contains production web assets and listing documentation. Tests, fixtures, dependency directories, caches, credentials, customer organization names, and local absolute paths are excluded. README images use absolute public GitHub URLs; push the updated screenshots to `main` before uploading the VSIX so the listing shows the matching UI.
 
@@ -45,7 +45,7 @@ An optional CLI alternative, when publishing has been explicitly authorized:
 ```powershell
 npx tfx extension publish `
   --publisher mm-lab `
-  --vsix artifacts/mm-lab.azdo-sprint-timeline-0.5.0.vsix `
+  --vsix artifacts/mm-lab.azdo-sprint-timeline-0.5.1.vsix `
   --auth-type pat
 ```
 

@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "azdo-sprint-timeline",
   "publisher": "mm-lab",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "name": "Sprint Team Timeline",
   "description": "Read-only Sprint timeline using your backlog levels, with support for standard processes and custom work item types.",
   "public": true,

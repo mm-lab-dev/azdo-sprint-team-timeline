@@ -45,7 +45,7 @@ import {
   WorkItemType,
   BacklogType,
 } from "../../domain/model";
-import { roleOf } from "../../domain/backlogs";
+import { roleOf, stateColor } from "../../domain/backlogs";
 import { assigneeOf, unassignedId } from "../../domain/assignee";
 import { barEffort, completionPercent } from "../../domain/effort";
 import { AssigneeAvatar } from "../../shared/assignee-avatar";
@@ -80,11 +80,16 @@ export function errorMessage(
 }
 @Component({
   selector: "app-root",
+  host: {
+    "(document:click)": "dismissFilterMenus($event)",
+    "(document:keydown.escape)": "escapeFilterMenus()",
+  },
   standalone: true,
   imports: [FormsModule, InputTextModule, AssigneeAvatar],
   templateUrl: "./app.html",
 })
 export class App {
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly viewMode = inject(VIEW_MODE);
   readonly isWidget = this.viewMode === "widget";
   readonly isConfiguration = this.viewMode === "configuration";
@@ -145,7 +150,7 @@ export class App {
   readonly typeOptions = computed(() =>
     this.backlogTypes().map((type) => ({
       type: type.name,
-      label: type.name === "User Story" ? "US" : type.name,
+      label: type.name,
       color: type.color,
     })),
   );
@@ -237,6 +242,29 @@ export class App {
       observer.observe(viewport);
       onCleanup(() => observer.disconnect());
     });
+  }
+  dismissFilterMenus(event?: Event) {
+    // Widget configuration displays these as expanded sections, not popups.
+    if (this.isConfiguration) return;
+    const target = event?.target;
+    for (const menu of Array.from(
+      this.hostElement.nativeElement.querySelectorAll<HTMLDetailsElement>(
+        "details.multi-filter[open]",
+      ),
+    )) {
+      if (target instanceof Node && menu.contains(target)) continue;
+      menu.open = false;
+    }
+  }
+  escapeFilterMenus() {
+    if (this.isConfiguration) return;
+    const host = this.hostElement.nativeElement;
+    const active = host.ownerDocument.activeElement;
+    const focusedMenu = Array.from(
+      host.querySelectorAll<HTMLDetailsElement>("details.multi-filter[open]"),
+    ).find((menu) => menu.contains(active));
+    this.dismissFilterMenus();
+    focusedMenu?.querySelector("summary")?.focus();
   }
   async loadDashboard(data: string) {
     const version = ++this.generation;
@@ -634,11 +662,8 @@ export class App {
   rowStates(row: Row) {
     return [...new Set(row.members.map((n) => n.item.state))];
   }
-  activeState(state: string) {
-    return state.toLowerCase() === "active";
-  }
-  closedState(state: string) {
-    return ["close", "closed"].includes(state.toLowerCase());
+  stateColor(type: string, state: string) {
+    return stateColor(this.backlogTypes(), type, state) ?? null;
   }
   progress(members: PlanNode[], sprint?: number) {
     const effort = barEffort(members, sprint);

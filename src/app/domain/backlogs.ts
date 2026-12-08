@@ -43,7 +43,29 @@ export const agileTypes: BacklogType[] = [
     rank: 1,
     color: "#c8ad55",
   },
-];
+].map((type) => ({
+  ...type,
+  role: type.role as BacklogRole,
+  states: [
+    { name: "New", color: "#b2b2b2" },
+    { name: "Active", color: "#007acc" },
+    { name: "Resolved", color: "#ff9d00" },
+    { name: "Closed", color: "#339933" },
+  ],
+}));
+
+export function stateColor(
+  types: readonly BacklogType[],
+  type: string,
+  state: string,
+): string | undefined {
+  const color = types
+    .find((t) => t.name === type)
+    ?.states?.find((s) => s.name === state)?.color;
+  if (!color) return undefined;
+  const hex = color.replace(/^#/, "");
+  return /^[0-9a-f]{6}$/i.test(hex) ? `#${hex}` : undefined;
+}
 
 export function roleOf(item: Item): BacklogRole {
   return (
@@ -63,6 +85,7 @@ export function backlogTypes(
   config: BacklogConfiguration,
   bugNames: readonly string[],
   colors: ReadonlyMap<string, string>,
+  states: ReadonlyMap<string, BacklogType["states"]> = new Map(),
 ): BacklogType[] {
   if (
     !config.requirementBacklog ||
@@ -108,6 +131,7 @@ export function backlogTypes(
         levelName: level.name,
         rank: level.rank,
         color: /^[0-9a-f]{6}$/i.test(color) ? `#${color}` : "#808080",
+        states: states.get(name) ?? [],
       });
     }
   }

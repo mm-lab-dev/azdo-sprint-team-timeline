@@ -14,6 +14,13 @@ async function openSdkHost(
   identity = { hostId: "host-id", userId: "user-id" },
   configuration = backlogFixture(),
   data: Item[] = [],
+  metadata: {
+    value: {
+      name: string;
+      color: string;
+      states?: { name: string; color: string }[];
+    }[];
+  } = typeMetadataFixture,
 ) {
   let teamRequests = 0;
   await page.route("**/__api/**", async (route) => {
@@ -50,7 +57,7 @@ async function openSdkHost(
     if (path.endsWith("/workitemtypecategories"))
       return route.fulfill({ json: bugCategoriesFixture });
     if (path.endsWith("/workitemtypes"))
-      return route.fulfill({ json: typeMetadataFixture });
+      return route.fulfill({ json: metadata });
     if (path === "/__api/project-id/_apis/wit/wiql") {
       const query = route.request().postDataJSON().query as string;
       return route.fulfill({
@@ -335,7 +342,7 @@ for (const requirement of [
         config,
         data,
       );
-      const label = requirement === "User Story" ? "US" : requirement;
+      const label = requirement;
       await expect(
         host.app.getByRole("checkbox", { name: "種類 " + label, exact: true }),
       ).toBeChecked();
@@ -390,3 +397,89 @@ for (const requirement of [
     },
   );
 }
+
+test("カスタム状態の色はタイプ別のAPI設定に従い、欠損時は中立色で表示する", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-08T00:00:00Z"));
+  const data: Item[] = [
+    {
+      ...items[1],
+      type: "Request",
+      state: "Review",
+      parentId: undefined,
+      iterationPath: "Demo",
+    },
+    {
+      ...items[2],
+      type: "Activity",
+      state: "Review",
+      iterationPath: sprints[4].path,
+    },
+    {
+      ...items[2],
+      id: 202,
+      title: "Unknown state",
+      type: "Activity",
+      state: "Unlisted",
+      iterationPath: sprints[4].path,
+    },
+  ];
+  const host = await openSdkHost(
+    page,
+    "success",
+    "en-US",
+    { hostId: "host-id", userId: "user-id" },
+    backlogFixture("Request", "off", "Activity"),
+    data,
+    {
+      value: [
+        {
+          name: "Request",
+          color: "009ccc",
+          states: [{ name: "Review", color: "18A020" }],
+        },
+        {
+          name: "Activity",
+          color: "f0e000",
+          states: [{ name: "Review", color: "C01280" }],
+        },
+      ],
+    },
+  );
+  await host.app
+    .getByRole("button", { name: "Expand all", exact: true })
+    .click();
+  const request = host.app.locator('[data-item-id="101"] .item-state');
+  const activity = host.app.locator('[data-item-id="201"] .item-state');
+  const unknown = host.app.locator('[data-item-id="202"] .item-state');
+  await expect(request).toHaveText("Review");
+  await expect(activity).toHaveText("Review");
+  await expect(request).toHaveCSS("--state-color", "#18A020");
+  await expect(activity).toHaveCSS("--state-color", "#C01280");
+  await expect(unknown).toHaveText("Unlisted");
+  expect(
+    await unknown.evaluate((el) =>
+      (el as HTMLElement).style.getPropertyValue("--state-color"),
+    ),
+  ).toBe("");
+  expect(
+    await request.evaluate(
+      (el) => getComputedStyle(el, "::before").backgroundColor,
+    ),
+  ).toBe("rgb(24, 160, 32)");
+  expect(
+    await activity.evaluate(
+      (el) => getComputedStyle(el, "::before").backgroundColor,
+    ),
+  ).toBe("rgb(192, 18, 128)");
+  await host.app.locator("html").evaluate((el) => {
+    (el as HTMLElement).dataset["hostTheme"] = "dark";
+  });
+  expect(
+    await request.evaluate(
+      (el) => getComputedStyle(el, "::before").backgroundColor,
+    ),
+  ).toBe("rgb(24, 160, 32)");
+  await expect(unknown).toBeVisible();
+});

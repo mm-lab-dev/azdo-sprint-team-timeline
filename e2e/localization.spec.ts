@@ -11,7 +11,9 @@ test("英語で起動し、フィルター・表示種類・Sprint・バーを�
   await page.getByLabel("Start Sprint", { exact: true }).selectOption("1");
   await page.getByLabel("End Sprint", { exact: true }).selectOption("3");
   await page.getByRole("button", { name: "Expand all", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Type US", exact: true }).uncheck();
+  await page
+    .getByRole("checkbox", { name: "Type User Story", exact: true })
+    .uncheck();
   const assignees = page.locator("details.multi-filter").nth(1);
   await assignees.locator("summary").click();
   await assignees
@@ -44,7 +46,7 @@ test("英語で起動し、フィルター・表示種類・Sprint・バーを�
     "3",
   );
   await expect(
-    page.getByRole("checkbox", { name: "種類 US", exact: true }),
+    page.getByRole("checkbox", { name: "種類 User Story", exact: true }),
   ).not.toBeChecked();
   await expect(assignees.locator("summary")).toContainText("1件選択");
   expect(
@@ -65,10 +67,12 @@ test("英語で起動し、フィルター・表示種類・Sprint・バーを�
     "ja",
   );
   await expect(
-    page.getByRole("checkbox", { name: "種類 US", exact: true }),
+    page.getByRole("checkbox", { name: "種類 User Story", exact: true }),
   ).not.toBeChecked();
   await expect(page.getByLabel("検索", { exact: true })).toHaveValue("");
-  await page.getByRole("checkbox", { name: "種類 US", exact: true }).check();
+  await page
+    .getByRole("checkbox", { name: "種類 User Story", exact: true })
+    .check();
   await assignees.locator("summary").click();
   await assignees.getByRole("button", { name: "全選択", exact: true }).click();
   await assignees.locator("summary").click();

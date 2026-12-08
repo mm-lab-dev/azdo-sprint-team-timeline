@@ -360,8 +360,8 @@
             ><span class="item-states"
               >@for (state of rowStates(row); track state) {<span
                 class="item-state"
-                [class.state-active]="activeState(state)"
-                [class.state-closed]="closedState(state)"
+                [attr.data-state]="state"
+                [style.--state-color]="stateColor(row.node.item.type, state)"
                 >{{ state }}</span
               >}</span
             >@if (row.node.orphan) {<span class="orphan"

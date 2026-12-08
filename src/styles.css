@@ -715,18 +715,23 @@ input[type="checkbox"] {
   white-space: nowrap;
   font-size: 9px;
   line-height: 15px;
-  color: var(--muted);
+  color: var(--ink);
   padding: 1px 6px;
   border-radius: 5px;
-  background: color-mix(in srgb, var(--muted) 9%, var(--surface));
+  background: color-mix(
+    in srgb,
+    var(--state-color, var(--muted)) 12%,
+    var(--surface)
+  );
 }
-.state-active {
-  color: #006abd;
-  background: color-mix(in srgb, #0078d4 11%, var(--surface));
-}
-.state-closed {
-  color: #107c10;
-  background: color-mix(in srgb, #107c10 11%, var(--surface));
+.item-state::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--state-color, var(--muted));
 }
 .group-count {
   color: var(--muted);
@@ -848,12 +853,24 @@ input[type="checkbox"] {
 .bar.task {
   color: #403309;
 }
+.bar[data-progress]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: #d6e1eb;
+  z-index: 0;
+  pointer-events: none;
+}
 .progress-fill {
   position: absolute;
-  inset-block: 0;
+  bottom: 0;
+  height: 4px;
   left: 0;
-  background: #00000016;
-  z-index: -1;
+  background: #143d59;
+  z-index: 1;
   pointer-events: none;
 }
 .progress-value {
@@ -991,12 +1008,6 @@ dialog small {
     --hover: #2a3548;
     --shadow: 0 4px 20px #0000000c;
   }
-  :root:not([data-host-theme]) .state-active {
-    color: #79beff;
-  }
-  :root:not([data-host-theme]) .state-closed {
-    color: #81d68a;
-  }
   :root:not([data-host-theme]) .warning {
     background: #332c20;
     color: #dfc18a;
@@ -1019,12 +1030,6 @@ dialog small {
   --soft: #242e3f;
   --hover: #2a3548;
   --shadow: 0 4px 20px #0000000c;
-}
-:root[data-host-theme="dark"] .state-active {
-  color: #79beff;
-}
-:root[data-host-theme="dark"] .state-closed {
-  color: #81d68a;
 }
 :root[data-host-theme="dark"] .warning {
   background: #332c20;

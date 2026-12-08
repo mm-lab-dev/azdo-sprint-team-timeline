@@ -46,5 +46,12 @@ export const typeMetadataFixture = {
     { name: "User Story", color: "009ccc" },
     { name: "Bug", color: "cc293d" },
     { name: "Task", color: "a4880a" },
-  ],
+  ].map((type) => ({
+    ...type,
+    states: [
+      { name: "New", color: "b2b2b2" },
+      { name: "Active", color: "007acc" },
+      { name: "Closed", color: "339933" },
+    ],
+  })),
 };

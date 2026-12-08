@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- Show progress in a thin, consistently colored gauge along the bottom of each bar. Preserve configured work item type colors and existing percentage labels.
+- Close filter popups on outside clicks or Escape while preserving selections and expanded widget configuration sections.
+- Use each work item type’s configured state colors for status dots and badge backgrounds; keep unknown states neutral. Display User Story without abbreviation.
+
 ## 0.5.0
 
 - Discover backlog levels and participating work item types for Basic, Agile, Scrum, CMMI, and inherited custom processes. Use these types for queries, filters, legends, colors, periods, and progress.

@@ -77,7 +77,9 @@ test("EpicはEで表示し、FeatureやUSを飛ばして任意の階層を構成
     "padding-left",
     "32px",
   );
-  await page.getByRole("checkbox", { name: "種類 US", exact: true }).uncheck();
+  await page
+    .getByRole("checkbox", { name: "種類 User Story", exact: true })
+    .uncheck();
   await expect(page.locator('[data-item-id="101"]')).toHaveCount(0);
   await expect(page.locator('[data-item-id="202"]')).toBeVisible();
   await page
@@ -217,14 +219,12 @@ test("検索欄をテーマに合わせ、種類と状態を指定の色で表�
     "background-color",
     "rgb(200, 173, 85)",
   );
-  await expect(page.locator('[data-item-id="202"] .state-active')).toHaveCSS(
-    "color",
-    "rgb(0, 106, 189)",
-  );
-  await expect(page.locator('[data-item-id="205"] .state-closed')).toHaveCSS(
-    "color",
-    "rgb(16, 124, 16)",
-  );
+  await expect(
+    page.locator('[data-item-id="202"] .item-state[data-state="Active"]'),
+  ).toHaveCSS("--state-color", "#007acc");
+  await expect(
+    page.locator('[data-item-id="205"] .item-state[data-state="Closed"]'),
+  ).toHaveCSS("--state-color", "#339933");
   await page.screenshot({
     path: "artifacts/ui-controls-light.png",
     fullPage: true,
@@ -294,6 +294,21 @@ test("完了率を表示し、100%超・負値を維持。見積0や未設定を
   await expect(
     page.locator('[data-item-id="2"] .bar').first(),
   ).not.toHaveAttribute("title", /完了率/);
+  await page.screenshot({
+    path: "artifacts/progress-light.png",
+    fullPage: true,
+  });
+  await page.evaluate(() => {
+    document.documentElement.dataset["hostTheme"] = "dark";
+  });
+  await expect(page.locator('[data-item-id="201"] .progress-value')).toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+  await page.screenshot({
+    path: "artifacts/progress-dark.png",
+    fullPage: true,
+  });
 });
 
 test("BugをUSと同じ階層に表示し、Task由来の期間・統合・階層省略を維持する", async ({
@@ -311,6 +326,11 @@ test("BugをUSと同じ階層に表示し、Task由来の期間・統合・階�
   );
   await expect(page.locator('[data-item-id="501"] .bar')).toHaveCount(3);
   await expect(page.locator('[data-item-id="501"] .bar.gap')).toHaveCount(1);
+  for (const id of [501, 601]) {
+    const fill = page.locator(`[data-item-id="${id}"] .progress-fill`).first();
+    await expect(fill).toHaveCSS("background-color", "rgb(20, 61, 89)");
+    await expect(fill).toHaveCSS("height", "4px");
+  }
   await expect(page.locator('[data-item-id="601"] .item-cell')).toHaveCSS(
     "padding-left",
     "52px",
@@ -412,4 +432,37 @@ test("統合USもSprintごとに集約し、Task非表示・折りたたみ・�
   await expect(
     page.locator('[data-item-id="101"] .bar').nth(1),
   ).toHaveAttribute("title", /Child Tasks in Sprint 2.*Completion 50%/);
+});
+
+test("絞り込みメニューは内側の選択で開いたまま、外側クリックとEscで閉じる", async ({
+  page,
+}) => {
+  await page.goto("/?scenario=bugs");
+  await expect(page.getByRole("table")).toBeVisible();
+  const state = page.locator("details.multi-filter").nth(0);
+  const assignee = page.locator("details.multi-filter").nth(1);
+  await state.locator("summary").click();
+  await expect(state).toHaveAttribute("open", "");
+  await state
+    .getByRole("checkbox", { name: "状態 Active", exact: true })
+    .uncheck();
+  await expect(state).toHaveAttribute("open", "");
+  await page.getByLabel("検索", { exact: true }).click();
+  await expect(state).not.toHaveAttribute("open");
+  await state.locator("summary").click();
+  await assignee.locator("summary").click();
+  await expect(state).not.toHaveAttribute("open");
+  await expect(assignee).toHaveAttribute("open", "");
+  await assignee.getByRole("button", { name: "全選択", exact: true }).click();
+  await expect(assignee).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(assignee).not.toHaveAttribute("open");
+  await expect(assignee.locator("summary")).toBeFocused();
+  await assignee.locator("summary").click();
+  await page.locator("h1").click();
+  await expect(assignee).not.toHaveAttribute("open");
+  await state.locator("summary").click();
+  await expect(
+    state.getByRole("checkbox", { name: "状態 Active", exact: true }),
+  ).not.toBeChecked();
 });

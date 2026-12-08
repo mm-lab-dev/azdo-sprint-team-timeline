@@ -1,11 +1,18 @@
 # Verification record
 
-## 0.5.0 backlog configuration support — 2026-12-08
+## 0.5.1 — 2026-12-08
 
-- 104 unit tests and 54 Playwright tests pass locally. Added coverage for Basic, Agile, Scrum, CMMI, custom requirement/task types, added portfolio levels, Bug behavior, unusual parent links, query escaping, metadata errors, and version 2 Hub/widget preference compatibility.
-- Browser tests use real SDK iframe messaging with synthetic API responses. Each standard requirement type and a custom type are exercised through retrieval, periods, progress, filtering, and reload persistence.
-- Custom colors are checked for readable text; light/dark custom-type screenshots are generated under `artifacts/`.
-- Production build, ESLint, and Prettier checks pass. The 0.5.0 VSIX is prepared locally and inspected for identity, version, scopes, packaged assets, and SHA-256. Marketplace publication remains pending. Real-organization checks remain pending; see the added checklist in `docs/manual-smoke.md`.
+Local checks pass: **105 unit tests**, **56 Playwright tests**, production build, ESLint, and Prettier.
+
+- Basic, Agile, Scrum, CMMI, custom requirement/task types, and added portfolio levels: configuration retrieval, query escaping, actual parent links, Sprint periods, effort aggregation, and version 2 Hub/widget preference compatibility.
+- Work item type and state colors: per-type state names and colors, missing/invalid color fallback, custom colors, and light/dark readability. User Story is displayed without abbreviation.
+- Filter popups: outside-click and Escape dismissal, focus return, multiple selections across redraws, selection persistence, and expanded widget configuration sections.
+- Progress: a 4px bottom gauge with consistent navy completion and pale track across work item types and themes. Existing percentage font, weight, position, background, values, and calculation rules are preserved. Tests include Bug/Task color consistency, missing estimates, negative/over-100% values, per-Sprint aggregation, and compact dashboard widgets.
+- SDK iframe tests use synthetic API responses. They cover initialization, navigation, host culture, error handling, races, and settings isolation.
+- English README screenshots for light/dark themes and the dashboard preview are regenerated from synthetic data and visually reviewed.
+- The local VSIX is inspected for publisher/extension identity, version alignment, public flag, unchanged read-only scopes, contribution URIs, asset completeness, current source/asset hashes, excluded development files, and SHA-256. See artifacts/package-inspection-0.5.1.json.
+
+Real-organization validation and Marketplace publication remain pending. Local tests do not establish full real-organization compatibility. See [manual checks](docs/manual-smoke.md).
 
 ## Previous release verification
 

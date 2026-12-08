@@ -117,7 +117,7 @@ test("Teamを切り替えるとそれぞれの選択を復元する", async ({ p
 test("全解除を復元でき、全選択で戻した状態も記録する", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  for (const type of ["Epic", "Feature", "US", "Bug", "Task"])
+  for (const type of ["Epic", "Feature", "User Story", "Bug", "Task"])
     await page
       .getByRole("checkbox", { name: "種類 " + type, exact: true })
       .uncheck();
@@ -125,7 +125,7 @@ test("全解除を復元でき、全選択で戻した状態も記録する", as
   await selectFilter(page, 1, []);
   await page.reload();
   await ready(page);
-  for (const type of ["Epic", "Feature", "US", "Bug", "Task"])
+  for (const type of ["Epic", "Feature", "User Story", "Bug", "Task"])
     await expect(
       page.getByRole("checkbox", { name: "種類 " + type, exact: true }),
     ).not.toBeChecked();

@@ -21,7 +21,8 @@ In **Overview → Dashboards**, choose **Edit → Add a widget → Sprint Team T
 - Choose any combination of the work item types registered in your team’s backlog configuration. Hidden levels are skipped in the tree; their work still contributes to parent periods.
 - Search by ID or title, and select types, states or assignees with the checkbox filters. Only unchecked candidates are excluded; newly retrieved candidates are included automatically. Clear all applies to the currently known candidates.
 - Items of the same type, with the same actual parent and exactly the same title, share a row. Select the row or bar to choose an original Work Item and open its Azure DevOps form.
-- Bars show avatars for assigned people. Task completion is **(Original Estimate − Remaining Work) / Original Estimate × 100**. Story bars aggregate descendant Task progress **per Sprint**. Without usable estimates, no percentage is shown. Portfolio progress stays hidden. Bugs follow the team’s requirement/task setting, including progress calculations. Values below 0% or above 100% are preserved; an asterisk marks a partial estimate.
+- State badges use each work item type’s configured state color for the dot and background tint. Missing state colors use a neutral fallback.
+- Bars show avatars for assigned people. A thin gauge at the bottom shows completion in dark blue against a pale track, consistently across work item types and themes. Task completion is **(Original Estimate − Remaining Work) / Original Estimate × 100**. Story bars aggregate descendant Task progress **per Sprint**. Without usable estimates, no percentage is shown. Portfolio progress stays hidden. Bugs follow the team’s requirement/task setting, including progress calculations. Values below 0% or above 100% are preserved; an asterisk marks a partial estimate.
 
 The timeline follows Azure DevOps light and dark themes. Use the language menu at the top right to choose **日本語**, **English**, or **Automatic**. Automatic follows your Azure DevOps display culture, falling back to the browser language; unsupported languages use English. Switching languages preserves your current plan and filters. Your language preference is saved in this browser when storage is available.
 
@@ -43,7 +44,7 @@ Progress uses the standard Original Estimate and Remaining Work fields. Missing 
 
 The extension requests read-only Work Item and project access. It does not modify Work Items, require a PAT, cache Work Item contents or tokens, send work data to an external backend, or collect telemetry. Hub language and filter preferences are stored in your browser. Dashboard display settings are saved with each widget in Azure DevOps. Filter settings include the IDs and display names of excluded assignees.
 
-Version 0.5.0 preserves Hub and dashboard filter settings from 0.4.5. Newly configured work item types are included automatically unless excluded. Upgrading directly from 0.4.4 or earlier resets the old filter format; choose your Hub filters again and reopen each widget’s configuration and save it.
+Version 0.5.1 preserves Hub and dashboard filter settings from 0.4.5. Newly configured work item types are included automatically unless excluded. Upgrading directly from 0.4.4 or earlier resets the old filter format; choose your Hub filters again and reopen each widget’s configuration and save it.
 
 For help, [report an issue](https://github.com/mm-lab-dev/azdo-sprint-team-timeline/issues).
 

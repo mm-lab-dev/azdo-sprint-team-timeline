@@ -141,7 +141,11 @@ export class AzureRepository implements PlanRepository {
       value: { referenceName: string; workItemTypes: { name: string }[] }[];
     }>(`${this.projectPath()}/_apis/wit/workitemtypecategories`);
     const metadata = await this.http.request<{
-      value: { name: string; color: string }[];
+      value: {
+        name: string;
+        color: string;
+        states?: { name: string; color: string }[];
+      }[];
     }>(`${this.projectPath()}/_apis/wit/workitemtypes`);
     const bugNames =
       categories.value
@@ -151,6 +155,7 @@ export class AzureRepository implements PlanRepository {
       config,
       bugNames,
       new Map(metadata.value.map((t) => [t.name, t.color])),
+      new Map(metadata.value.map((t) => [t.name, t.states])),
     );
     if (fields.field.referenceName !== "System.AreaPath")
       throw new Error("Unsupported team field");

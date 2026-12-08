@@ -1,6 +1,6 @@
 import { backlogFixture } from "../../../fixtures/backlogs";
 import { items, sprints } from "../../../fixtures/mock";
-import { backlogTypes, seedTypes } from "./backlogs";
+import { backlogTypes, seedTypes, stateColor } from "./backlogs";
 import { buildPlan, seedItems, visibleRows } from "./plan";
 import { barEffort, completionPercent } from "./effort";
 import { parseFilters } from "../preferences/filter-preferences";
@@ -15,6 +15,29 @@ const filters = {
   excludedStates: [],
   excludedAssignees: [],
 };
+
+test("同名状態の色をタイプごとに解決し、未定義・不正な色を固定名で補完しない", () => {
+  const types = backlogTypes(
+    backlogFixture("Request", "off", "Activity"),
+    [],
+    new Map(),
+    new Map([
+      [
+        "Request",
+        [
+          { name: "Review", color: "ABCDEF" },
+          { name: "Active", color: "url(bad)" },
+        ],
+      ],
+      ["Activity", [{ name: "Review", color: "#123456" }]],
+    ]),
+  );
+  expect(stateColor(types, "Request", "Review")).toBe("#ABCDEF");
+  expect(stateColor(types, "Activity", "Review")).toBe("#123456");
+  expect(stateColor(types, "Request", "Active")).toBeUndefined();
+  expect(stateColor(types, "Request", "Closed")).toBeUndefined();
+  expect(stateColor(types, "Unknown", "Review")).toBeUndefined();
+});
 
 test.each([
   ["Basic", "Issue", "off"],
